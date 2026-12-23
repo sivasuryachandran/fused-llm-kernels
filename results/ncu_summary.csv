@@ -1,0 +1,8 @@
+kernel,cuda_kernel,time_us,compute_pct,memory_pct,dram_pct,achieved_occ_pct,theoretical_occ_pct,regs,top_stalls,bound
+add_rmsnorm,"void <unnamed>::rmsnorm_vec4_kernel<(int)256, (bool)1>(const",538.496,4.297766,93.329847,93.329847,89.561935,100.0,40.0,long_scoreboard 143.6; barrier 36.7,memory-bound
+attn_v1,"void <unnamed>::flash_attn_fwd_v1<(int)64, (int)64>(const fl",2300.448,23.839343,23.459004,2.296447,10.99698,12.5,158.0,long_scoreboard 1.4; wait 1.1,latency-bound
+attn_v2_tile_rescale,"void <unnamed>::flash_attn_fwd_v2<(int)64, (int)32>(const fl",2014.5919999999999,26.764005,26.764005,2.622627,13.501143,16.666667,239.0,long_scoreboard 2.1; wait 1.5,latency-bound
+attn_v3_coalesced_qo,"void <unnamed>::flash_attn_fwd_v3<(int)64, (int)32>(const fl",2254.4,24.086628,24.086628,2.323803,10.857054,12.5,239.0,long_scoreboard 2.2; wait 1.5,latency-bound
+rmsnorm,"void <unnamed>::rmsnorm_vec4_kernel<(int)256, (bool)0>(const",243.616,8.202695,93.289331,93.289331,85.614374,100.0,40.0,long_scoreboard 98.5; barrier 15.3,memory-bound
+softmax_3pass,"void <unnamed>::softmax3_kernel<(int)256>(const float *, flo",1126.272,17.139425,93.416386,93.416386,89.553108,100.0,38.0,long_scoreboard 42.4; barrier 13.4,memory-bound
+softmax_online,void <unnamed>::online_softmax_kernel<(int)256>(const float ,1122.528,25.156072,93.604224,93.604224,89.775204,100.0,24.0,long_scoreboard 32.0; barrier 4.6,memory-bound

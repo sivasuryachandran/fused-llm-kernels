@@ -1,0 +1,8 @@
+wrote results/roofline.png
+rmsnorm                                  AI    0.913      840.5 GFLOP/s    920.2 GB/s  (memory-bound region)
+add_rmsnorm                              AI    0.483      445.1 GFLOP/s    921.4 GB/s  (memory-bound region)
+softmax_online                           AI    7.025     6475.5 GFLOP/s    921.8 GB/s  (memory-bound region)
+softmax_3pass                            AI    3.300     3039.9 GFLOP/s    921.1 GB/s  (memory-bound region)
+attn_v1                                  AI  450.669    11634.1 GFLOP/s     25.8 GB/s  (compute-bound region)
+attn_v2_tile_rescale                     AI  353.957    10413.9 GFLOP/s     29.4 GB/s  (compute-bound region)
+attn_v3_coalesced_qo                     AI  356.000     9452.5 GFLOP/s     26.6 GB/s  (compute-bound region)

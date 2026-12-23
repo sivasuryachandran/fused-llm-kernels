@@ -1,0 +1,47 @@
+== rmsnorm
+==PROF== Connected to process 13383 (/usr/bin/python3.10)
+==PROF== Profiling "rmsnorm_vec4_kernel": 0%....50%....100% - 38 passes
+==PROF== Disconnected from process 13383
+==PROF== Report: /root/fused-llm-kernels/results/rmsnorm.ncu-rep
+== add_rmsnorm
+==PROF== Connected to process 13612 (/usr/bin/python3.10)
+==PROF== Profiling "rmsnorm_vec4_kernel": 0%....50%....100% - 38 passes
+==PROF== Disconnected from process 13612
+==PROF== Report: /root/fused-llm-kernels/results/add_rmsnorm.ncu-rep
+== softmax_online
+==PROF== Connected to process 13834 (/usr/bin/python3.10)
+==PROF== Profiling "online_softmax_kernel": 0%....50%....100% - 39 passes
+==PROF== Disconnected from process 13834
+==PROF== Report: /root/fused-llm-kernels/results/softmax_online.ncu-rep
+== softmax_3pass
+==PROF== Connected to process 14121 (/usr/bin/python3.10)
+==PROF== Profiling "softmax3_kernel": 0%....50%....100% - 38 passes
+==PROF== Disconnected from process 14121
+==PROF== Report: /root/fused-llm-kernels/results/softmax_3pass.ncu-rep
+== attn_v1
+==PROF== Connected to process 14343 (/usr/bin/python3.10)
+==PROF== Profiling "flash_attn_fwd_v1": 0%....50%....100% - 40 passes
+==PROF== Disconnected from process 14343
+==PROF== Report: /root/fused-llm-kernels/results/attn_v1.ncu-rep
+== attn_v2_tile_rescale
+==PROF== Connected to process 14573 (/usr/bin/python3.10)
+==PROF== Profiling "flash_attn_fwd_v2": 0%....50%....100% - 38 passes
+==PROF== Disconnected from process 14573
+==PROF== Report: /root/fused-llm-kernels/results/attn_v2_tile_rescale.ncu-rep
+== attn_v3_coalesced_qo
+==PROF== Connected to process 14798 (/usr/bin/python3.10)
+==PROF== Profiling "flash_attn_fwd_v3": 0%....50%....100% - 38 passes
+==PROF== Disconnected from process 14798
+==PROF== Report: /root/fused-llm-kernels/results/attn_v3_coalesced_qo.ncu-rep
+wrote results/*.ncu-rep and results/ncu_metrics.csv
+| Kernel | Time (µs, base clock) | Compute % | Memory % | DRAM % | Achieved occ. % | Theoretical occ. % | Top stalls (cycles/instr) | Bound |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| add_rmsnorm | 538.5 | 4.3 | 93.3 | ? | 89.6 | 100.0 | long_scoreboard 143.6; barrier 36.7 | memory-bound |
+| attn_v1 | 2300.4 | 23.8 | 23.5 | ? | 11.0 | 12.5 | long_scoreboard 1.4; wait 1.1 | latency-bound |
+| attn_v2_tile_rescale | 2014.6 | 26.8 | 26.8 | ? | 13.5 | 16.7 | long_scoreboard 2.1; wait 1.5 | latency-bound |
+| attn_v3_coalesced_qo | 2254.4 | 24.1 | 24.1 | ? | 10.9 | 12.5 | long_scoreboard 2.2; wait 1.5 | latency-bound |
+| rmsnorm | 243.6 | 8.2 | 93.3 | ? | 85.6 | 100.0 | long_scoreboard 98.5; barrier 15.3 | memory-bound |
+| softmax_3pass | 1126.3 | 17.1 | 93.4 | ? | 89.6 | 100.0 | long_scoreboard 42.4; barrier 13.4 | memory-bound |
+| softmax_online | 1122.5 | 25.2 | 93.6 | ? | 89.8 | 100.0 | long_scoreboard 32.0; barrier 4.6 | memory-bound |
+wrote results/ncu_summary.csv and results/ncu_summary.md
+quick look:  ncu --import results/attn_v1.ncu-rep --page details --section SpeedOfLight --section Occupancy

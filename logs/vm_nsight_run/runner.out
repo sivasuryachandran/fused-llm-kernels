@@ -1,0 +1,18 @@
+=== [10] coldwarm -> logs/10_coldwarm.log
+coldwarm   FAIL(rc=1)         3s  logs/10_coldwarm.log
+=== [11] measure -> logs/11_measure.log
+measure    FAIL(rc=1)         4s  logs/11_measure.log
+=== [12] ncubytes -> logs/12_ncubytes.log
+ncubytes   PASS              20s  logs/12_ncubytes.log
+=== [13] ncu -> logs/13_ncu.log
+ncu        PASS              84s  logs/13_ncu.log
+=== [14] roofline -> logs/14_roofline.log
+roofline   PASS               1s  logs/14_roofline.log
+CHAIN_DONE
+=== [10] coldwarm -> logs/10_coldwarm.log
+coldwarm   PASS              22s  logs/10_coldwarm.log
+=== [11] measure -> logs/11_measure.log
+measure    PASS              11s  logs/11_measure.log
+=== [15] flushprobe -> logs/15_flushprobe.log
+flushprobe FAIL(rc=127)       0s  logs/15_flushprobe.log
+CHAIN2_DONE
