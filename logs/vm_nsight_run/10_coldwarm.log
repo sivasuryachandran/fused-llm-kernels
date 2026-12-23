@@ -1,0 +1,24 @@
+GPU: NVIDIA GeForce RTX 4090 | peak BW 1008 GB/s | fp32 peak 82.6 TFLOP/s | torch 2.6.0+cu124 | CUDA 12.4 | x86_64
+flush check, add_rmsnorm 1024x2048: warm 25.3 us | cold (write flush) 43.0 us | cold (read flush) 23.6 us
+flush check: PASS (write flush 1.70x warm; read flush 0.93x warm, cross-check only)
+add_rmsnorm 1024x2048                            warm 0.0215/0.1045 ms cold 0.0440/0.0614 ms  speedup 4.86 -> 1.40 (read flush 2.05)  762 GB/s cold
+add_rmsnorm 2048x2048                            warm 0.0276/0.1079 ms cold 0.0799/0.1044 ms  speedup 3.90 -> 1.31 (read flush 1.88)  840 GB/s cold
+add_rmsnorm 4096x2048                            warm 0.1546/0.2076 ms cold 0.1518/0.1978 ms  speedup 1.34 -> 1.30 (read flush 1.72)  884 GB/s cold
+add_rmsnorm 8192x2048                            warm 0.3052/0.6922 ms cold 0.2998/0.6786 ms  speedup 2.27 -> 2.26 (read flush 2.57)  895 GB/s cold
+add_rmsnorm 16384x2048                           warm 0.5991/1.4664 ms cold 0.5919/1.4520 ms  speedup 2.45 -> 2.45 (read flush 2.62)  907 GB/s cold
+softmax     1024x2048                            warm 0.0214/0.0223 ms cold 0.0236/0.0236 ms  speedup 1.04 -> 1.00 (read flush 1.23)  712 GB/s cold
+softmax     2048x2048                            warm 0.0207/0.0317 ms cold 0.0440/0.0430 ms  speedup 1.53 -> 0.98 (read flush 1.27)  762 GB/s cold
+softmax     4096x2048                            warm 0.0297/0.0522 ms cold 0.0797/0.0778 ms  speedup 1.76 -> 0.98 (read flush 1.33)  842 GB/s cold
+softmax     8192x2048                            warm 0.1536/0.1526 ms cold 0.1544/0.1556 ms  speedup 0.99 -> 1.01 (read flush 1.22)  869 GB/s cold
+softmax     16384x2048                           warm 0.3011/0.2990 ms cold 0.2980/0.3052 ms  speedup 0.99 -> 1.02 (read flush 1.10)  901 GB/s cold
+attention   qwen2.5-0.5b BH14 N128 D64 causal    warm 0.0604/0.2175 ms cold 0.0750/0.0519 ms  speedup 3.60 -> 0.69 (read flush 0.62)  24 GB/s cold
+attention   qwen2.5-0.5b BH14 N512 D64 causal    warm 0.2019/0.2335 ms cold 0.2734/0.1331 ms  speedup 1.16 -> 0.49 (read flush 0.44)  27 GB/s cold
+attention   qwen2.5-0.5b BH14 N1024 D64 causal   warm 0.3855/0.6983 ms cold 0.5120/0.6226 ms  speedup 1.81 -> 1.22 (read flush 1.20)  29 GB/s cold
+attention   qwen2.5-0.5b BH14 N2048 D64 causal   warm 0.7881/2.6390 ms cold 1.0107/2.5938 ms  speedup 3.35 -> 2.57 (read flush 2.57)  29 GB/s cold
+attention   qwen2.5-0.5b BH14 N4096 D64 causal   warm 2.3665/11.3152 ms cold 3.0081/11.3121 ms  speedup 4.78 -> 3.76 (read flush 3.77)  20 GB/s cold
+attention   tinyllama-1.1b BH32 N128 D64 causal  warm 0.0622/0.2213 ms cold 0.0809/0.0564 ms  speedup 3.56 -> 0.70 (read flush 0.67)  52 GB/s cold
+attention   tinyllama-1.1b BH32 N512 D64 causal  warm 0.2104/0.3311 ms cold 0.2842/0.2683 ms  speedup 1.57 -> 0.94 (read flush 0.72)  59 GB/s cold
+attention   tinyllama-1.1b BH32 N1024 D64 causal warm 0.4238/1.5144 ms cold 0.5416/1.4727 ms  speedup 3.57 -> 2.72 (read flush 2.71)  62 GB/s cold
+attention   tinyllama-1.1b BH32 N2048 D64 causal warm 1.3639/5.9391 ms cold 1.7464/5.9290 ms  speedup 4.35 -> 3.39 (read flush 3.42)  38 GB/s cold
+attention   tinyllama-1.1b BH32 N4096 D64 causal warm 5.2106/25.3578 ms cold 5.2223/25.3768 ms  speedup 4.87 -> 4.86 (read flush 4.87)  26 GB/s cold
+wrote results/cold_vs_warm.csv and results/cold_vs_warm.md

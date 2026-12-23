@@ -1,0 +1,12 @@
+### flush=none
+    dram__bytes_read.sum          byte            0
+    dram__bytes_write.sum        Kbyte        19.84
+    gpu__time_duration.sum     usecond        10.56
+### flush=write
+    dram__bytes_read.sum         Mbyte        16.80
+    dram__bytes_write.sum        Mbyte         8.86
+    gpu__time_duration.sum     usecond        28.80
+### flush=read
+    dram__bytes_read.sum         Mbyte        16.80
+    dram__bytes_write.sum        Kbyte        10.50
+    gpu__time_duration.sum     usecond        21.79

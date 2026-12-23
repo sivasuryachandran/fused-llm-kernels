@@ -2,6 +2,8 @@
 
     python bench/bench.py                       # all kernels, Qwen2.5-0.5B + TinyLlama shapes
     python bench/bench.py --only attention --peak-gbps 300
+    python bench/bench.py --cold                # every timing with a cold L2: writes results/bench_cold.csv
+    python bench/bench.py --cold-vs-warm        # warm vs cold table: results/cold_vs_warm.{csv,md}
 
 Byte counts are the minimum DRAM traffic each implementation needs (model-based). Cross-check them with
 Nsight Compute's dram__bytes (scripts/ncu_all.sh); for the PyTorch baselines count the kernels it actually
@@ -47,13 +49,36 @@ def gpu_specs(name):
     return None, None
 
 
-def time_ms(fn, warmup=10, reps=100):
+# ---------------------------------------------------------------- cold L2
+# Warm timing reruns a kernel on the same buffers, so anything smaller than L2 (72 MB on an RTX 4090) is served
+# from cache, not DRAM. Cold timing touches a 256 MB junk buffer before every timed run to push our data out.
+#   write: flush.zero_()      the flush asked for; leaves L2 full of dirty lines that must be written back to
+#                             DRAM while our kernel runs, which can add time that isn't our kernel's own traffic
+#   read:  flush.sum()        leaves only clean lines; nothing to write back. Used as a cross-check
+FLUSH_MODE = None  # None = warm (default, unchanged); "write" / "read" = cold
+_flush_buf = None
+
+
+def l2_flush(mode):
+    global _flush_buf
+    if _flush_buf is None:
+        _flush_buf = torch.empty(256 * 1024 * 1024, dtype=torch.uint8, device="cuda")
+    if mode == "write":
+        _flush_buf.zero_()
+    else:
+        _flush_buf.sum(dtype=torch.int32)
+
+
+def time_ms(fn, warmup=10, reps=100, flush="default"):
+    flush = FLUSH_MODE if flush == "default" else flush
     for _ in range(warmup):
         fn()
     torch.cuda.synchronize()
     times = []
     for _ in range(reps):
         s, e = torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)
+        if flush:
+            l2_flush(flush)  # queued on the same stream before s: finishes before s is timestamped, never counted
         s.record()
         fn()
         e.record()
@@ -257,6 +282,77 @@ def bench_attention(rec, model, BH, D, Ns, causal=True, cpu_max_n=1024, check_ma
         torch.cuda.empty_cache()
 
 
+# ---------------------------------------------------------------- warm vs cold
+def flush_check(H=2048, rows=1024, min_ratio=1.2):
+    """Does the flush work? A 1K-token add+RMSNorm (32 MB of traffic) fits in L2, so cold must be clearly slower."""
+    x, r, w = torch.randn(rows, H, device="cuda"), torch.randn(rows, H, device="cuda"), torch.rand(H, device="cuda")
+    fn = lambda: fk.add_rmsnorm(x, r, w, 1e-6)
+    t = {m: time_ms(fn, flush=m) for m in (None, "write", "read")}
+    print(f"flush check, add_rmsnorm {rows}x{H}: warm {t[None] * 1e3:.1f} us | cold (write flush) {t['write'] * 1e3:.1f} us"
+          f" | cold (read flush) {t['read'] * 1e3:.1f} us")
+    # The gate is the specified write flush. The read flush is reported as a cross-check only.
+    ok = t["write"] / t[None] >= min_ratio
+    print("flush check:", "PASS" if ok else f"FAIL: cold is less than {min_ratio}x warm, so the flush isn't evicting our data",
+          f"(write flush {t['write'] / t[None]:.2f}x warm; read flush {t['read'] / t[None]:.2f}x warm, cross-check only)")
+    return ok, t
+
+
+def cold_vs_warm(peak_gbps, out_csv, H=2048, tokens=(1024, 2048, 4096, 8192, 16384)):
+    cases = []  # (kernel, size, ours_name, ours_fn, base_name, base_fn, model_bytes_ours, reps)
+    for n in tokens:
+        x, r0, w = torch.randn(n, H, device="cuda"), torch.randn(n, H, device="cuda"), torch.rand(H, device="cuda") + 0.5
+        r = r0.clone()
+        cases.append(("add_rmsnorm", f"{n}x{H}", "ours_fused", lambda x=x, r=r, w=w: fk.add_rmsnorm(x, r, w, 1e-6),
+                      "torch_unfused", lambda x=x, r0=r0, w=w: F.rms_norm(x + r0, (H,), w, 1e-6), 4 * n * H * 4 + H * 4, 100))
+    for n in tokens:
+        x = 3 * torch.randn(n, H, device="cuda")
+        cases.append(("softmax", f"{n}x{H}", "ours_online", lambda x=x: fk.softmax(x),
+                      "torch_softmax", lambda x=x: torch.softmax(x, -1), 2 * n * H * 4, 100))
+    for model, cfg in MODELS.items():
+        BH, D = cfg["heads"], cfg["head_dim"]
+        for N in (128, 512, 1024, 2048, 4096):
+            q, k, v = (torch.randn(BH, N, D, device="cuda") for _ in range(3))
+            cases.append(("attention", f"{model} BH{BH} N{N} D{D} causal", "ours_v2",
+                          lambda q=q, k=k, v=v: fk.attention_version(q, k, v, True, 2), "torch_sdpa",
+                          lambda q=q, k=k, v=v: F.scaled_dot_product_attention(q, k, v, is_causal=True),
+                          4 * BH * N * D * 4, 30))
+    rows = []
+    for kernel, size, on, ofn, bn, bfn, nbytes, reps in cases:
+        t = {(who, m): time_ms(fn, reps=reps, flush=m) for who, fn in (("ours", ofn), ("base", bfn))
+             for m in (None, "write", "read")}
+        row = dict(kernel=kernel, size=size, ours=on, baseline=bn, bytes_ours=nbytes,
+                   ours_warm_ms=t["ours", None], base_warm_ms=t["base", None],
+                   ours_cold_ms=t["ours", "write"], base_cold_ms=t["base", "write"],
+                   warm_speedup=t["base", None] / t["ours", None], cold_speedup=t["base", "write"] / t["ours", "write"],
+                   ours_gbps_warm=gbps(nbytes, t["ours", None]), ours_gbps_cold=gbps(nbytes, t["ours", "write"]),
+                   ours_cold_readflush_ms=t["ours", "read"], base_cold_readflush_ms=t["base", "read"],
+                   cold_speedup_readflush=t["base", "read"] / t["ours", "read"],
+                   ours_gbps_cold_readflush=gbps(nbytes, t["ours", "read"]))
+        if peak_gbps:
+            row["ours_pct_peak_cold"] = 100 * row["ours_gbps_cold"] / peak_gbps
+        rows.append(row)
+        print(f"{kernel:11s} {size:36s} warm {row['ours_warm_ms']:.4f}/{row['base_warm_ms']:.4f} ms "
+              f"cold {row['ours_cold_ms']:.4f}/{row['base_cold_ms']:.4f} ms  speedup {row['warm_speedup']:.2f} -> "
+              f"{row['cold_speedup']:.2f} (read flush {row['cold_speedup_readflush']:.2f})  {row['ours_gbps_cold']:.0f} GB/s cold")
+    os.makedirs(os.path.dirname(out_csv) or ".", exist_ok=True)
+    fields = list(rows[0].keys()) + (["ours_pct_peak_cold"] if "ours_pct_peak_cold" not in rows[0] else [])
+    with open(out_csv, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(dict.fromkeys(fields)))
+        w.writeheader()
+        for r in rows:
+            w.writerow({k: (f"{v:.5g}" if isinstance(v, float) else v) for k, v in r.items()})
+    us = lambda ms: f"{ms * 1e3:.1f}"
+    md = ["| Kernel | Size | Warm time ours / PyTorch (µs) | Cold time ours / PyTorch (µs) | Warm speedup | "
+          "Cold speedup | GB/s cold (ours) |", "| --- | --- | ---: | ---: | ---: | ---: | ---: |"]
+    for r in rows:
+        md.append(f"| {r['kernel']} ({r['ours']} vs {r['baseline']}) | {r['size']} | {us(r['ours_warm_ms'])} / "
+                  f"{us(r['base_warm_ms'])} | {us(r['ours_cold_ms'])} / {us(r['base_cold_ms'])} | "
+                  f"{r['warm_speedup']:.2f}× | {r['cold_speedup']:.2f}× | {r['ours_gbps_cold']:.0f} |")
+    out_md = os.path.splitext(out_csv)[0] + ".md"
+    open(out_md, "w").write("\n".join(md) + "\n")
+    print(f"wrote {out_csv} and {out_md}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", choices=["rmsnorm", "softmax", "attention"])
@@ -266,7 +362,14 @@ def main():
     ap.add_argument("--no-cpu", action="store_true", help="skip NumPy CPU baselines")
     ap.add_argument("--out", default="results/bench.csv")
     ap.add_argument("--quick", action="store_true", help="fewer shapes, for a smoke test")
+    ap.add_argument("--cold", action="store_true",
+                    help="flush L2 (256 MB write) before every timed run; default output becomes results/bench_cold.csv")
+    ap.add_argument("--cold-vs-warm", action="store_true",
+                    help="only the warm vs cold comparison: results/cold_vs_warm.csv and .md")
     args = ap.parse_args()
+    global FLUSH_MODE
+    if args.cold and args.out == "results/bench.csv":
+        args.out = "results/bench_cold.csv"  # never overwrite the warm results
 
     assert torch.cuda.is_available(), "needs a CUDA GPU"
     torch.backends.cuda.matmul.allow_tf32 = False  # fp32 everywhere, apples to apples
@@ -278,6 +381,16 @@ def main():
           f"CUDA {torch.version.cuda} | {platform.processor() or platform.machine()}")
     if peak_bw is None:
         print("unknown GPU: pass --peak-gbps to get % of peak")
+
+    if args.cold or args.cold_vs_warm:
+        ok, _ = flush_check()
+        if not ok:
+            raise SystemExit("stopping: the L2 flush didn't make a small kernel slower, so cold numbers would mean nothing")
+    if args.cold_vs_warm:
+        cold_vs_warm(peak_bw, "results/cold_vs_warm.csv")
+        return
+    if args.cold:
+        FLUSH_MODE = "write"
 
     copy_gbps = measure_copy_gbps()
     print(f"measured device-to-device copy bandwidth on this GPU: {copy_gbps:.0f} GB/s")
@@ -302,7 +415,7 @@ def main():
         driver = "unknown"
     with open(os.path.splitext(args.out)[0] + "_env.txt", "w") as f:
         f.write(f"gpu={name}\npeak_gbps={peak_bw}\nmeasured_gbps_used={args.measured_gbps}\n"
-                f"copy_gbps_this_run={copy_gbps:.1f}\npeak_fp32_tflops={peak_tf}\ntorch={torch.__version__}\n"
+                f"copy_gbps_this_run={copy_gbps:.1f}\nl2={'cold (256 MB write flush before each timed run)' if FLUSH_MODE else 'warm'}\npeak_fp32_tflops={peak_tf}\ntorch={torch.__version__}\n"
                 f"cuda={torch.version.cuda}\ndriver={driver}\n")
 
 
