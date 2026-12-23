@@ -1,0 +1,20 @@
+{
+ "gpu": "NVIDIA GeForce RTX 4090",
+ "torch": "2.6.0+cu124",
+ "cuda": "12.4",
+ "copy_gbps": 915.5,
+ "copy_ms_median": 2.3458,
+ "copy_gbps_min_max": [
+  911.4,
+  916.2
+ ],
+ "t_launch_us": 18.46,
+ "t_launch_p10_p90_us": [
+  14.34,
+  23.74
+ ],
+ "event_pair_no_kernel_us": 8.19,
+ "peak_fp32_tflops": 82.6,
+ "peak_gbps_spec": 1008,
+ "peak_note": "RTX 4090 spec fp32: 16,384 cores x 2 FLOP/FMA x 2.52 GHz. No modelled kernel uses tensor cores."
+}
