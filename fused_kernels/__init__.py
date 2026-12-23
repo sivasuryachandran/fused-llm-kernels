@@ -1,0 +1,36 @@
+"""Fused fp32 CUDA kernels: RMSNorm (+ residual), online softmax, tiled attention."""
+import torch  # noqa: F401  (loads libtorch before the extension)
+
+from . import _C
+
+__all__ = ["rmsnorm", "add_rmsnorm", "softmax", "softmax3", "attention", "attention_version"]
+
+
+def rmsnorm(x, w, eps=1e-6):
+    """y = x / sqrt(mean(x^2, -1) + eps) * w."""
+    return _C.rmsnorm(x, w, eps)
+
+
+def add_rmsnorm(x, residual, w, eps=1e-6):
+    """residual <- x + residual (in place); returns RMSNorm(residual) * w."""
+    return _C.add_rmsnorm(x, residual, w, eps)
+
+
+def softmax(x):
+    """Softmax over the last dim, one-pass online max/sum."""
+    return _C.softmax(x)
+
+
+def softmax3(x):
+    """Softmax over the last dim, classic three-pass (ablation baseline)."""
+    return _C.softmax3(x)
+
+
+def attention(q, k, v, causal=False):
+    """softmax(q k^T / sqrt(d)) v for [..., N, D] tensors, D in {32, 64}. Uses v2, the fastest version measured (README)."""
+    return _C.attention(q, k, v, causal)
+
+
+def attention_version(q, k, v, causal, version):
+    """Same as attention() with an explicit kernel version: 1, 2 or 3."""
+    return _C.attention_version(q, k, v, causal, version)

@@ -1,0 +1,13 @@
+# build output
+build/
+*.egg-info/
+*.so
+# python
+__pycache__/
+.pytest_cache/
+.venv/
+# macOS
+.DS_Store
+# large binaries: keep Nsight reports in the run tarball or a GitHub Release, not in git
+*.ncu-rep
+*.tar.gz
