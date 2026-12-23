@@ -1,0 +1,215 @@
+# fused-llm-kernels
+
+Hand-written fp32 CUDA kernels for the memory-bound layers of LLM inference: **fused residual-add + RMSNorm**,
+**one-pass online softmax**, and **tiled FlashAttention-style attention** that never stores the N×N score
+matrix. Each kernel is tested against float64 references and benchmarked against PyTorch eager, the unfused
+cuBLAS path, and a NumPy CPU reference. Shapes come from Qwen2.5-0.5B (hidden 896, 14 heads × 64) and
+TinyLlama-1.1B (hidden 2048, 32 heads × 64).
+
+> **Headline (RTX 4090, fp32):** fused add + RMSNorm and online softmax run at **90% of the 1,008 GB/s spec
+> DRAM bandwidth** (about 99% of what a plain 1 GiB copy reaches on the same card). Fused add + RMSNorm is
+> **1.24× faster than PyTorch eager** at 16,384 tokens. Tiled attention v2 is **16% faster than v1** and
+> **4.7× faster than the unfused cuBLAS path** at N = 4,096, and stays **0.72× the speed of PyTorch SDPA**.
+> All 261 tests pass and compute-sanitizer is clean.
+
+## Results
+
+Every number comes from a script: `bench/bench.py` writes `results/bench.csv` (112 rows: every kernel, baseline
+and shape), and `bench/occupancy.py` writes `results/occupancy_theoretical.csv`. Logs of the whole run are in
+`logs/`. Nothing is typed by hand. Median of 100 timed runs (30 for attention) after warm-up, CUDA events.
+
+**Hardware / software:** NVIDIA GeForce RTX 4090 (24 GB, sm_89), driver 610.57.04, CUDA 13.2, PyTorch
+2.14.1+cu132, Ubuntu 24.04 in a Vast.ai Docker container. Spec DRAM bandwidth 1,008 GB/s; a 1 GiB
+device-to-device copy measured 916 GB/s in this run; fp32 peak 82.6 TFLOP/s. TF32 disabled everywhere.
+
+| Kernel (version) | Shape | Ours (ms) | PyTorch eager (ms) | cuBLAS / unfused (ms) | Achieved BW: % of 1,008 spec / % of 897 measured | Theoretical occupancy | Max error vs fp64 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| add + RMSNorm | 16384 × 2048 | 0.590 | 0.733 | n/a | 90.3% / 101.5% | 100% | 1.2e-6 |
+| add + RMSNorm | 4096 × 2048 | 0.148 | 0.143 | n/a | 89.7% / 100.8% | 100% | 1.1e-6 |
+| online softmax | 65536 × 2048 | 1.174 | 1.196 | n/a | 90.8% / 102.0% | 100% | 3.3e-7 |
+| online softmax | 4096 × 4096 | 0.152 | 0.148 | n/a | 87.9% / 98.7% | 100% | 2.1e-7 |
+| attention v1 | BH 32, N 2048, causal | 1.610 | 0.977 (SDPA) | 6.093 | n/a | 12.5% | 1.2e-6 |
+| attention v2 (tile rescale) | BH 32, N 2048, causal | **1.359** | 0.977 (SDPA) | 6.093 | n/a | 16.7% | 1.2e-6 |
+| attention v3 (coalesced Q/O) | BH 32, N 2048, causal | 1.508 | 0.977 (SDPA) | 6.093 | n/a | 12.5% | 1.2e-6 |
+| attention v2 | BH 32, N 4096, causal | **5.187** | 3.748 (SDPA) | 24.48 | n/a | 16.7% | (fp64 reference skipped above N = 2048) |
+
+Two bandwidth columns: "% of 1,008" is against the spec sheet; "% of 897" is against an achievable-bandwidth
+figure measured earlier on this card. This run's own copy test reached 916 GB/s, which is why some kernels
+exceed 100% of 897: against 916 they are at 97–99%. In short, both memory-bound kernels run at the practical
+limit of the card. Occupancy is **theoretical**, computed from the compiler's register and shared-memory report
+(`bench/occupancy.py`), not measured; see "Nsight Compute" below.
+
+![roofline](results/roofline.png)
+
+The roofline uses model-based byte counts from `bench.py` (Nsight couldn't run) and only shapes larger than the
+72 MB L2 cache. RMSNorm and softmax sit on the bandwidth roof. Attention sits in the compute region at
+13.2 TFLOP/s (v2), 16% of the fp32 peak: limited by neither roof, which points to latency and occupancy.
+
+### What the numbers say
+
+**Fusion pays off only when the intermediate leaves the cache.** At 16,384 × 2,048, fused add + RMSNorm is
+1.24× faster than eager (the byte model predicted up to 1.5×). At 4,096 × 2,048 it is 0.97×, a tie: eager's
+intermediate `x + r` is only 32 MB, fits in the 4090's 72 MB L2, and is re-read from cache, so fusing saves no
+DRAM traffic. At one token (decode) fusion is 1.9× faster for a different reason: the time is launch overhead,
+and fused is one launch instead of two.
+
+**Online softmax ties the 3-pass version.** At every DRAM-sized shape both run at ~90% of peak in the same time.
+A row of 2,048–4,096 floats is 8–16 KB, so the 3-pass kernel's extra reads of the same row hit L1/L2, not DRAM.
+The one-read advantage only matters when a row is too big to stay cached. At mid-size shapes that fit in L2
+(16,384 × 512) both of ours are slower than PyTorch (0.47–0.60×): with 512 columns, a 256-thread block per row
+gives each thread two elements, and the block-wide reductions dominate. PyTorch switches to a different kernel
+for short rows; ours doesn't.
+
+**Attention: v2 helped, v3 didn't.** Per-tile rescaling (v2) cut time 16% vs v1 at N = 2,048 and 4,096.
+Coalescing the Q loads and O stores (v3) made it 11% slower than v2. Q and O are touched once per row, a
+tiny share of the traffic, while v3's extra 16.6 KB of shared memory drops resident blocks per SM from 4 to 3
+(theoretical occupancy 16.7% → 12.5%). That's the likely cause, but without Nsight it remains a hypothesis. So
+`fk.attention` uses v2. At N ≥ 2,048 every version is 2.9–4.7× faster than the unfused cuBLAS path (v2: 3.5–4.7×), and v2 runs
+at 0.72× of SDPA. All three hold 64-float q and o arrays in registers (166–217 registers per thread), which caps
+occupancy at 12.5–16.7%. That is the main limit of the one-thread-per-row design.
+
+**Accuracy.** Every kernel's max error vs float64 is ≤ 1.5e-6, inside every test tolerance (softmax by 3×, attention by 13×).
+At the largest shapes our softmax and attention are slightly *more* accurate than PyTorch's (e.g. SDPA 2.6e-6).
+
+**CPU reference.** NumPy on the same data: add + RMSNorm 16,384 × 2,048 takes 68 ms (116× slower);
+attention BH 32, N 1,024 takes 310 ms (743× slower than v2).
+
+### Correctness on the GPU
+
+- `pytest`: **261 passed** (216 CUDA tests + 45 NumPy-port tests), unchanged tolerances.
+- `scripts/sanitize.sh`: **24/24 clean** (memcheck, racecheck and synccheck on every kernel, at shapes that hit
+  tile edges).
+- Racecheck found one real race in the first run, in the block reduction (`blockReduce` in `common.cuh` and
+  `blockReduceMS` in `softmax.cu`). Every warp read the per-warp partials while thread 0 could already be
+  overwriting `sm[0]` with the final result. The values read by warps 1–7 were thrown away, so outputs were never
+  wrong (tests passed and runs were bit-identical), but it was a genuine data race. The fix: only warp 0 reads
+  the partials (one line in each helper). Racecheck is now clean.
+- Compiler report: no register spills in any kernel.
+
+### Nsight Compute: not yet run
+
+The Vast.ai instance is a Docker container, and `ncu` fails there with `ERR_NVGPUCTRPERM` (GPU performance
+counters are locked by the host; `logs/02_ncu_probe.log`). `scripts/ncu_all.sh` is ready for a full VM or bare
+metal. Until then, achieved occupancy, measured DRAM bytes and a measured roofline are missing, and the v3
+explanation above is a hypothesis. See `GPU_RUNBOOK.md`.
+
+## Reproduce
+
+```bash
+nvidia-smi                                   # confirm a GPU
+pip install -r requirements.txt
+pip install -e . --no-build-isolation        # builds fused_kernels._C (set TORCH_CUDA_ARCH_LIST to your GPU)
+pytest                                       # CUDA tests + CPU NumPy-port tests
+python bench/bench.py                        # results/bench.csv, results/bench_env.txt
+scripts/ncu_all.sh                           # Nsight Compute reports + results/ncu_metrics.csv
+python bench/roofline.py --min-bytes 1e8     # results/roofline.png (only shapes larger than L2)
+python bench/occupancy.py                    # theoretical occupancy from the ptxas report in logs/03_build.log
+scripts/sanitize.sh                          # compute-sanitizer memcheck / racecheck / synccheck
+```
+
+On Colab (T4) the build and tests work; Nsight Compute usually doesn't (performance counters are locked), so
+profile on a rented L4/A10/A100 VM. To see registers, shared memory and spills per kernel:
+`FK_PTXAS_VERBOSE=1 pip install -e . --no-build-isolation -v`.
+
+`scripts/run_all_gpu.sh` runs everything above in order, logs each step to `logs/` and packs results and logs
+into one tarball (`GPU_RUNBOOK.md`). Free GitHub Actions runners have no GPU. The CUDA tests ran on the RTX 4090
+named above; pytest summary: `261 passed in 1.39s`.
+
+## Layout
+
+```text
+csrc/common.cuh       input checks, warp/block reductions
+csrc/rmsnorm.cu       rmsnorm + fused add_rmsnorm (float4 path and scalar fallback)
+csrc/softmax.cu       online softmax (1 read pass + write) and 3-pass softmax (ablation)
+csrc/attention.cu     attention v1 / v2 / v3
+csrc/bindings.cpp     pybind11 module fused_kernels._C
+fused_kernels/        Python API
+tests/                pytest: CUDA kernels vs fp64 references, plus NumPy ports runnable on CPU
+bench/bench.py        latency, GB/s, % of peak, TFLOP/s, speedups for all kernels and baselines
+bench/profile_one.py  one launch of one kernel, for ncu / compute-sanitizer
+bench/roofline.py     roofline from ncu_metrics.csv (or bench.csv)
+bench/occupancy.py    theoretical occupancy per kernel from the compiler's register/shared-memory report
+scripts/              run_all_gpu.sh (whole GPU pipeline + tarball), ncu_all.sh, sanitize.sh
+results/, logs/       RTX 4090 run: bench.csv, roofline, occupancy, and every step's log
+GPU_RUNBOOK.md        machine setup, running the pipeline, copying results back, ERR_NVGPUCTRPERM
+```
+
+## API
+
+```python
+import fused_kernels as fk
+y = fk.rmsnorm(x, w, eps=1e-6)                  # x [..., H], w [H], fp32 CUDA
+y = fk.add_rmsnorm(x, residual, w, eps=1e-6)    # residual <- x + residual (in place), y = RMSNorm(residual) * w
+p = fk.softmax(x)                               # last dim
+o = fk.attention(q, k, v, causal=True)          # [..., N, D], D in {32, 64}; uses v2 (fastest measured)
+o = fk.attention_version(q, k, v, True, 1)      # explicit version 1 / 2 / 3
+```
+
+## Design notes
+
+**Fused residual add + RMSNorm.** One block per token. Pass 1 reads x and r as `float4`, writes h = x + r back
+to the residual stream and accumulates Σh². A block reduction (warp `__shfl_xor_sync` butterfly, then one warp
+over the per-warp partials) gives the row's sum. Pass 2 re-reads h (which this same thread wrote, so no race,
+and usually from L2) and writes y. DRAM traffic is about 16·H bytes per row (read x, r; write r, y) versus about
+24·H for `x + r` followed by a separate RMSNorm, which sets the expected speedup. A scalar kernel handles
+H % 4 ≠ 0 or unaligned pointers.
+
+**Online softmax.** Each thread keeps a running (max m, sum s) and rescales s by exp(m_old − m_new) when the max
+grows. Two (m, s) pairs merge with the same rule, so the block reduces them like any other reduction. The row is
+read once to reduce and once to write (3-pass softmax reads it three times; `softmax3` is kept for the ablation).
+`-inf` entries are skipped, so masked rows work. A fully masked row gives NaN, matching PyTorch.
+
+**Tiled attention.** Grid = (⌈N/64⌉, B·H), 64 threads, one query row per thread. K and V stream through shared
+memory in tiles of Bc rows. Each row keeps (m, l, o[D]) in registers and applies the online-softmax update, so the
+N×N matrix never exists and DRAM traffic is O(N·D) per head. For causal attention, tiles past the block's last
+row are skipped entirely (about half the work).
+
+| Version | Change | Expected effect | Measured (BH 32, N 2048 / 4096, causal, RTX 4090) |
+| --- | --- | --- | --- |
+| v1 | baseline, Bc = 64, rescale o[0..D) after every key | correct and memory-efficient but `expf` and the o update dominate | 1.610 / 6.218 ms |
+| v2 | per-tile rescale: compute the Bc scores of a tile, take the tile max, rescale o once per tile (Bc = 32 to keep s[Bc] in registers) | about Bc× fewer rescales of o; fewer `expf` | **1.359 / 5.187 ms (−16%)** |
+| v3 | v2 + coalesced Q loads / O stores via shared memory padded to D+1 (bank-conflict free) | one thread per row reads with a stride of D floats; this makes those loads coalesced | 1.508 / 6.075 ms (slower than v2; see Results) |
+
+Out of scope for this project: split D across several threads per row for more parallelism at small N, and fp16/bf16
+inputs with Tensor Core `mma.sync` for QKᵀ and PV, which is how production FlashAttention gets its throughput.
+
+## Testing
+
+Every kernel is compared to a float64 PyTorch reference on the same inputs (`tests/reference.py`).
+
+| Kernel | Shapes | Special inputs | Tolerance (fp32) |
+| --- | --- | --- | --- |
+| RMSNorm (+ residual) | H = 4, 6, 896, 2048, 4096, 8192; rows = 1, 7, 512, 4096 | zeros (0, not NaN); 1e15 entry; unaligned pointer; residual bit-exact vs `x + r` | max error / row max ≤ 1e-5 |
+| softmax (online and 3-pass) | cols = 1, 31, 32, 33, 1000, 4096, 32768 | values ~1e4; all equal; one −inf; all −inf (NaN like PyTorch) | max abs ≤ 1e-6; rows sum to 1 within 1e-5 |
+| attention v1/v2/v3 | N = 1, 17, 63, 64, 65, 128, 1000, 2048; BH = 1, 12; causal on/off; D = 32, 64 | N not a multiple of the tile; causal row 0 = v[0]; Q × 100 | max abs ≤ 2e-5 (Q × 100: 2e-5 + eps·max\|S\|) |
+
+Also: determinism (two runs are bit-identical; the reduction order is fixed), v2 and v3 bit-identical,
+error vs N at 256/1024/4096, rejection of CPU/fp16/wrong-shape inputs, and `scripts/sanitize.sh`.
+
+**Why these tolerances.** fp32 epsilon is 1.2e-7. A tree reduction of H terms has error growing like
+log₂H · eps, about 1.5e-6 at H = 4096, so 1e-5 leaves a 5–10× margin. Attention outputs are O(1) weighted
+averages, so 2e-5 absolute holds up to N in the low thousands. When Q is scaled ×100, scores reach about 400, and
+rounding a score S to fp32 already perturbs exp(S) by about S·eps relative; the fp64 reference doesn't have that
+error, so that one test's bound grows with max|S|. The NumPy ports measured 2.7e-5 there, against a bound of 7.5e-5.
+Real bugs (a wrong index, a missing `__syncthreads`, a wrong mask) show up as errors of 1e-1 or more.
+
+**CPU-only tests.** `tests/numpy_port.py` is a line-by-line NumPy float32 port of the kernels: the same
+thread-strided loops, xor-shuffle reduction order, tile edges and online-softmax updates.
+`tests/test_numpy_port.py` checks it against fp64 with the same tolerances, so the algorithms are tested on any
+machine. It does not show that the CUDA compiles or is race-free; the GPU tests and compute-sanitizer cover that.
+
+## Baselines, honestly
+
+- **PyTorch eager**: `x + r` then `F.rms_norm`; `torch.softmax`; `F.scaled_dot_product_attention` (SDPA).
+- **"cuBLAS" / unfused**: `softmax(q @ kᵀ / √d) @ v` with explicit matmuls (cuBLAS), which materializes the N×N
+  matrix. TF32 is disabled so everything is true fp32.
+- **CPU**: NumPy on the same data (attention only for N ≤ 1024).
+
+In fp32 this attention is expected to be slower than SDPA, which uses heavily tuned kernels. The claims are:
+faster than the unfused cuBLAS path at large N, memory that does not grow with N², and a measured, explained
+improvement from each version. It does not beat FlashAttention.
+
+## Limitations
+
+fp32 only; head dim 32 or 64; self-attention (Nq = Nk) for causal; no backward pass; RMSNorm overflows if Σh²
+exceeds fp32 range (entries above ~1e18), the same as a naive fp32 implementation.

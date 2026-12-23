@@ -1,0 +1,113 @@
+kernel,impl,model,shape,ms,bytes,gbps,pct_peak_bw,pct_measured_bw,flops,tflops,max_err_vs_fp64,speedup_vs_eager,speedup_vs_unfused
+add_rmsnorm,ours_fused,qwen2.5-0.5b,1x896,0.01024,17920,1.8,0.2,0.2,,,3.80e-07,1.9,
+add_rmsnorm,torch_eager,qwen2.5-0.5b,1x896,0.01942,21504,1.1,0.1,0.1,,,2.77e-07,,
+add_rmsnorm,cpu_numpy,qwen2.5-0.5b,1x896,0.01911,14336,0.8,0.1,0.1,,,,,
+add_rmsnorm,ours_fused,qwen2.5-0.5b,512x896,0.01024,7343616,717.2,71.1,79.9,,,8.17e-07,1.9,
+add_rmsnorm,torch_eager,qwen2.5-0.5b,512x896,0.01946,11010048,565.9,56.1,63.1,,,9.84e-07,,
+add_rmsnorm,cpu_numpy,qwen2.5-0.5b,512x896,0.40904,7340032,17.9,1.8,2.0,,,,,
+add_rmsnorm,ours_fused,qwen2.5-0.5b,4096x896,0.02048,58723840,2867.4,284.5,319.7,,,9.91e-07,1.33,
+add_rmsnorm,torch_eager,qwen2.5-0.5b,4096x896,0.02714,88080384,3245.9,322.0,361.9,,,9.91e-07,,
+add_rmsnorm,cpu_numpy,qwen2.5-0.5b,4096x896,7.41955,58720256,7.9,0.8,0.9,,,,,
+add_rmsnorm,ours_fused,qwen2.5-0.5b,16384x896,0.25906,234884608,906.7,89.9,101.1,,,1.16e-06,1.23,
+add_rmsnorm,torch_eager,qwen2.5-0.5b,16384x896,0.31846,352321536,1106.3,109.8,123.3,,,1.06e-06,,
+add_rmsnorm,cpu_numpy,qwen2.5-0.5b,16384x896,30.93157,234881024,7.6,0.8,0.8,,,,,
+softmax,ours_online,qwen2.5-0.5b,1792x128,0.01024,1835008,179.2,17.8,20.0,,,1.96e-07,1.01,
+softmax,ours_3pass,qwen2.5-0.5b,1792x128,0.01024,1835008,179.2,17.8,20.0,,,1.96e-07,1.01,
+softmax,torch_eager,qwen2.5-0.5b,1792x128,0.01032,1835008,177.8,17.6,19.8,,,2.28e-07,,
+softmax,cpu_numpy,qwen2.5-0.5b,1792x128,0.42359,1835008,4.3,0.4,0.5,,,,,
+softmax,ours_online,qwen2.5-0.5b,7168x512,0.0256,29360128,1146.9,113.8,127.9,,,3.19e-07,0.59,
+softmax,ours_3pass,qwen2.5-0.5b,7168x512,0.02048,29360128,1433.6,142.2,159.8,,,3.19e-07,0.74,
+softmax,torch_eager,qwen2.5-0.5b,7168x512,0.01517,29360128,1935.7,192.0,215.8,,,3.00e-07,,
+softmax,cpu_numpy,qwen2.5-0.5b,7168x512,5.32846,29360128,5.5,0.5,0.6,,,,,
+softmax,ours_online,qwen2.5-0.5b,28672x2048,0.51598,469762048,910.4,90.3,101.5,,,3.06e-07,1.02,
+softmax,ours_3pass,qwen2.5-0.5b,28672x2048,0.51507,469762048,912.0,90.5,101.7,,,3.06e-07,1.02,
+softmax,torch_eager,qwen2.5-0.5b,28672x2048,0.52736,469762048,890.8,88.4,99.3,,,7.42e-07,,
+softmax,cpu_numpy,qwen2.5-0.5b,28672x2048,120.79245,469762048,3.9,0.4,0.4,,,,,
+softmax,ours_online,qwen2.5-0.5b,4096x4096,0.15155,134217728,885.6,87.9,98.7,,,2.56e-07,0.98,
+softmax,ours_3pass,qwen2.5-0.5b,4096x4096,0.15053,134217728,891.6,88.5,99.4,,,2.56e-07,0.99,
+softmax,torch_eager,qwen2.5-0.5b,4096x4096,0.14848,134217728,903.9,89.7,100.8,,,2.62e-07,,
+softmax,cpu_numpy,qwen2.5-0.5b,4096x4096,34.08907,134217728,3.9,0.4,0.4,,,,,
+attention,ours_v1,qwen2.5-0.5b,BH14 N128 D64 causal,0.0553,1835008,33.2,3.3,3.7,29360128,0.531,1.08e-06,0.65,1.91
+attention,ours_v2,qwen2.5-0.5b,BH14 N128 D64 causal,0.05733,1835008,32.0,3.2,3.6,29360128,0.512,1.02e-06,0.63,1.84
+attention,ours_v3,qwen2.5-0.5b,BH14 N128 D64 causal,0.06349,1835008,28.9,2.9,3.2,29360128,0.462,1.02e-06,0.56,1.66
+attention,torch_sdpa,qwen2.5-0.5b,BH14 N128 D64 causal,0.03584,1835008,51.2,5.1,5.7,29360128,0.819,1.69e-06,,
+attention,unfused_cublas,qwen2.5-0.5b,BH14 N128 D64 causal,0.10558,5505024,52.1,5.2,5.8,29360128,0.278,1.02e-06,,
+attention,cpu_numpy,qwen2.5-0.5b,BH14 N128 D64 causal,4.28091,1835008,0.4,0.0,0.0,29360128,0.007,,,
+attention,ours_v1,qwen2.5-0.5b,BH14 N512 D64 causal,0.19251,7340032,38.1,3.8,4.3,469762048,2.44,6.66e-07,0.44,0.68
+attention,ours_v2,qwen2.5-0.5b,BH14 N512 D64 causal,0.19659,7340032,37.3,3.7,4.2,469762048,2.39,6.72e-07,0.43,0.67
+attention,ours_v3,qwen2.5-0.5b,BH14 N512 D64 causal,0.2007,7340032,36.6,3.6,4.1,469762048,2.341,6.72e-07,0.42,0.65
+attention,torch_sdpa,qwen2.5-0.5b,BH14 N512 D64 causal,0.08397,7340032,87.4,8.7,9.7,469762048,5.595,2.21e-06,,
+attention,unfused_cublas,qwen2.5-0.5b,BH14 N512 D64 causal,0.13099,66060288,504.3,50.0,56.2,469762048,3.586,1.15e-06,,
+attention,cpu_numpy,qwen2.5-0.5b,BH14 N512 D64 causal,51.61053,7340032,0.1,0.0,0.0,469762048,0.009,,,
+attention,ours_v1,qwen2.5-0.5b,BH14 N1024 D64 causal,0.37786,14680064,38.9,3.9,4.3,1879048192,4.973,1.29e-06,0.57,1.62
+attention,ours_v2,qwen2.5-0.5b,BH14 N1024 D64 causal,0.37563,14680064,39.1,3.9,4.4,1879048192,5.002,1.29e-06,0.58,1.63
+attention,ours_v3,qwen2.5-0.5b,BH14 N1024 D64 causal,0.37478,14680064,39.2,3.9,4.4,1879048192,5.014,1.29e-06,0.58,1.63
+attention,torch_sdpa,qwen2.5-0.5b,BH14 N1024 D64 causal,0.21606,14680064,67.9,6.7,7.6,1879048192,8.697,1.63e-06,,
+attention,unfused_cublas,qwen2.5-0.5b,BH14 N1024 D64 causal,0.61184,249561088,407.9,40.5,45.5,1879048192,3.071,1.02e-06,,
+attention,cpu_numpy,qwen2.5-0.5b,BH14 N1024 D64 causal,146.91849,14680064,0.1,0.0,0.0,1879048192,0.013,,,
+attention,ours_v1,qwen2.5-0.5b,BH14 N2048 D64 causal,0.95141,29360128,30.9,3.1,3.4,7516192768,7.9,1.44e-06,0.6,2.85
+attention,ours_v2,qwen2.5-0.5b,BH14 N2048 D64 causal,0.77619,29360128,37.8,3.8,4.2,7516192768,9.683,1.49e-06,0.73,3.5
+attention,ours_v3,qwen2.5-0.5b,BH14 N2048 D64 causal,0.89342,29360128,32.9,3.3,3.7,7516192768,8.413,1.49e-06,0.64,3.04
+attention,torch_sdpa,qwen2.5-0.5b,BH14 N2048 D64 causal,0.57037,29360128,51.5,5.1,5.7,7516192768,13.178,1.67e-06,,
+attention,unfused_cublas,qwen2.5-0.5b,BH14 N2048 D64 causal,2.71411,968884224,357.0,35.4,39.8,7516192768,2.769,8.44e-07,,
+attention,ours_v1,qwen2.5-0.5b,BH14 N4096 D64 causal,2.98598,58720256,19.7,2.0,2.2,30064771072,10.069,,0.6,3.64
+attention,ours_v2,qwen2.5-0.5b,BH14 N4096 D64 causal,2.35819,58720256,24.9,2.5,2.8,30064771072,12.749,,0.76,4.61
+attention,ours_v3,qwen2.5-0.5b,BH14 N4096 D64 causal,2.6963,58720256,21.8,2.2,2.4,30064771072,11.15,,0.66,4.03
+attention,torch_sdpa,qwen2.5-0.5b,BH14 N4096 D64 causal,1.78278,58720256,32.9,3.3,3.7,30064771072,16.864,,,
+attention,unfused_cublas,qwen2.5-0.5b,BH14 N4096 D64 causal,10.86,3816816640,351.5,34.9,39.2,30064771072,2.768,,,
+add_rmsnorm,ours_fused,tinyllama-1.1b,1x2048,0.01024,40960,4.0,0.4,0.4,,,2.93e-07,1.9,
+add_rmsnorm,torch_eager,tinyllama-1.1b,1x2048,0.01946,49152,2.5,0.3,0.3,,,2.93e-07,,
+add_rmsnorm,cpu_numpy,tinyllama-1.1b,1x2048,0.02058,32768,1.6,0.2,0.2,,,,,
+add_rmsnorm,ours_fused,tinyllama-1.1b,512x2048,0.0103,16785408,1629.0,161.6,181.6,,,9.66e-07,1.89,
+add_rmsnorm,torch_eager,tinyllama-1.1b,512x2048,0.01946,25165824,1293.5,128.3,144.2,,,9.16e-07,,
+add_rmsnorm,cpu_numpy,tinyllama-1.1b,512x2048,0.92161,16777216,18.2,1.8,2.0,,,,,
+add_rmsnorm,ours_fused,tinyllama-1.1b,4096x2048,0.14848,134225920,904.0,89.7,100.8,,,1.08e-06,0.97,
+add_rmsnorm,torch_eager,tinyllama-1.1b,4096x2048,0.14334,201326592,1404.5,139.3,156.6,,,1.08e-06,,
+add_rmsnorm,cpu_numpy,tinyllama-1.1b,4096x2048,18.25369,134217728,7.4,0.7,0.8,,,,,
+add_rmsnorm,ours_fused,tinyllama-1.1b,16384x2048,0.58982,536879104,910.2,90.3,101.5,,,1.22e-06,1.24,
+add_rmsnorm,torch_eager,tinyllama-1.1b,16384x2048,0.73318,805306368,1098.4,109.0,122.4,,,1.18e-06,,
+add_rmsnorm,cpu_numpy,tinyllama-1.1b,16384x2048,68.1566,536870912,7.9,0.8,0.9,,,,,
+softmax,ours_online,tinyllama-1.1b,4096x128,0.01229,4194304,341.3,33.9,38.1,,,2.18e-07,0.83,
+softmax,ours_3pass,tinyllama-1.1b,4096x128,0.01126,4194304,372.4,36.9,41.5,,,2.18e-07,0.91,
+softmax,torch_eager,tinyllama-1.1b,4096x128,0.01024,4194304,409.6,40.6,45.7,,,2.31e-07,,
+softmax,cpu_numpy,tinyllama-1.1b,4096x128,0.94866,4194304,4.4,0.4,0.5,,,,,
+softmax,ours_online,tinyllama-1.1b,16384x512,0.04813,67108864,1394.4,138.3,155.4,,,2.69e-07,0.47,
+softmax,ours_3pass,tinyllama-1.1b,16384x512,0.03786,67108864,1772.7,175.9,197.6,,,2.69e-07,0.6,
+softmax,torch_eager,tinyllama-1.1b,16384x512,0.02253,67108864,2978.9,295.5,332.1,,,3.46e-07,,
+softmax,cpu_numpy,tinyllama-1.1b,16384x512,18.47186,67108864,3.6,0.4,0.4,,,,,
+softmax,ours_online,tinyllama-1.1b,65536x2048,1.1735,1073741824,915.0,90.8,102.0,,,3.27e-07,1.02,
+softmax,ours_3pass,tinyllama-1.1b,65536x2048,1.1735,1073741824,915.0,90.8,102.0,,,3.27e-07,1.02,
+softmax,torch_eager,tinyllama-1.1b,65536x2048,1.19603,1073741824,897.8,89.1,100.1,,,6.33e-07,,
+softmax,cpu_numpy,tinyllama-1.1b,65536x2048,272.25279,1073741824,3.9,0.4,0.4,,,,,
+softmax,ours_online,tinyllama-1.1b,4096x4096,0.15155,134217728,885.6,87.9,98.7,,,2.07e-07,0.98,
+softmax,ours_3pass,tinyllama-1.1b,4096x4096,0.15038,134217728,892.5,88.5,99.5,,,2.07e-07,0.99,
+softmax,torch_eager,tinyllama-1.1b,4096x4096,0.14848,134217728,903.9,89.7,100.8,,,2.02e-07,,
+softmax,cpu_numpy,tinyllama-1.1b,4096x4096,34.34063,134217728,3.9,0.4,0.4,,,,,
+attention,ours_v1,tinyllama-1.1b,BH32 N128 D64 causal,0.05722,4194304,73.3,7.3,8.2,67108864,1.173,9.75e-07,0.64,1.87
+attention,ours_v2,tinyllama-1.1b,BH32 N128 D64 causal,0.05734,4194304,73.1,7.3,8.2,67108864,1.17,9.46e-07,0.64,1.87
+attention,ours_v3,tinyllama-1.1b,BH32 N128 D64 causal,0.06451,4194304,65.0,6.4,7.2,67108864,1.04,9.46e-07,0.57,1.66
+attention,torch_sdpa,tinyllama-1.1b,BH32 N128 D64 causal,0.03686,4194304,113.8,11.3,12.7,67108864,1.82,1.85e-06,,
+attention,unfused_cublas,tinyllama-1.1b,BH32 N128 D64 causal,0.10701,12582912,117.6,11.7,13.1,67108864,0.627,8.38e-07,,
+attention,cpu_numpy,tinyllama-1.1b,BH32 N128 D64 causal,5.56221,4194304,0.8,0.1,0.1,67108864,0.012,,,
+attention,ours_v1,tinyllama-1.1b,BH32 N512 D64 causal,0.20275,16777216,82.7,8.2,9.2,1073741824,5.296,1.19e-06,0.6,1.1
+attention,ours_v2,tinyllama-1.1b,BH32 N512 D64 causal,0.2032,16777216,82.6,8.2,9.2,1073741824,5.284,1.19e-06,0.6,1.1
+attention,ours_v3,tinyllama-1.1b,BH32 N512 D64 causal,0.2007,16777216,83.6,8.3,9.3,1073741824,5.35,1.19e-06,0.61,1.11
+attention,torch_sdpa,tinyllama-1.1b,BH32 N512 D64 causal,0.1223,16777216,137.2,13.6,15.3,1073741824,8.779,2.60e-06,,
+attention,unfused_cublas,tinyllama-1.1b,BH32 N512 D64 causal,0.22323,150994944,676.4,67.1,75.4,1073741824,4.81,1.17e-06,,
+attention,cpu_numpy,tinyllama-1.1b,BH32 N512 D64 causal,108.67374,16777216,0.2,0.0,0.0,1073741824,0.01,,,
+attention,ours_v1,tinyllama-1.1b,BH32 N1024 D64 causal,0.53246,33554432,63.0,6.3,7.0,4294967296,8.066,1.09e-06,0.59,2.94
+attention,ours_v2,tinyllama-1.1b,BH32 N1024 D64 causal,0.41677,33554432,80.5,8.0,9.0,4294967296,10.305,1.09e-06,0.76,3.75
+attention,ours_v3,tinyllama-1.1b,BH32 N1024 D64 causal,0.4992,33554432,67.2,6.7,7.5,4294967296,8.604,1.09e-06,0.63,3.13
+attention,torch_sdpa,tinyllama-1.1b,BH32 N1024 D64 causal,0.31595,33554432,106.2,10.5,11.8,4294967296,13.594,2.00e-06,,
+attention,unfused_cublas,tinyllama-1.1b,BH32 N1024 D64 causal,1.56322,570425344,364.9,36.2,40.7,4294967296,2.748,8.66e-07,,
+attention,cpu_numpy,tinyllama-1.1b,BH32 N1024 D64 causal,309.72387,33554432,0.1,0.0,0.0,4294967296,0.014,,,
+attention,ours_v1,tinyllama-1.1b,BH32 N2048 D64 causal,1.61019,67108864,41.7,4.1,4.6,17179869184,10.669,1.24e-06,0.61,3.78
+attention,ours_v2,tinyllama-1.1b,BH32 N2048 D64 causal,1.35894,67108864,49.4,4.9,5.5,17179869184,12.642,1.24e-06,0.72,4.48
+attention,ours_v3,tinyllama-1.1b,BH32 N2048 D64 causal,1.50826,67108864,44.5,4.4,5.0,17179869184,11.391,1.24e-06,0.65,4.04
+attention,torch_sdpa,tinyllama-1.1b,BH32 N2048 D64 causal,0.97741,67108864,68.7,6.8,7.7,17179869184,17.577,1.95e-06,,
+attention,unfused_cublas,tinyllama-1.1b,BH32 N2048 D64 causal,6.0928,2214592512,363.5,36.1,40.5,17179869184,2.82,1.27e-06,,
+attention,ours_v1,tinyllama-1.1b,BH32 N4096 D64 causal,6.21768,134217728,21.6,2.1,2.4,68719476736,11.052,,0.6,3.94
+attention,ours_v2,tinyllama-1.1b,BH32 N4096 D64 causal,5.18707,134217728,25.9,2.6,2.9,68719476736,13.248,,0.72,4.72
+attention,ours_v3,tinyllama-1.1b,BH32 N4096 D64 causal,6.0749,134217728,22.1,2.2,2.5,68719476736,11.312,,0.62,4.03
+attention,torch_sdpa,tinyllama-1.1b,BH32 N4096 D64 causal,3.74842,134217728,35.8,3.6,4.0,68719476736,18.333,,,
+attention,unfused_cublas,tinyllama-1.1b,BH32 N4096 D64 causal,24.48384,8724152320,356.3,35.3,39.7,68719476736,2.807,,,

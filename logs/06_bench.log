@@ -1,0 +1,115 @@
+GPU: NVIDIA GeForce RTX 4090 | peak BW 1008 GB/s | fp32 peak 82.6 TFLOP/s | torch 2.14.1+cu132 | CUDA 13.2 | x86_64
+measured device-to-device copy bandwidth on this GPU: 916 GB/s
+add_rmsnorm  ours_fused             qwen2.5-0.5b    1x896                       0.0102 ms      1.8 GB/s    0.2%          TFLOP/s
+add_rmsnorm  torch_eager            qwen2.5-0.5b    1x896                       0.0194 ms      1.1 GB/s    0.1%          TFLOP/s
+add_rmsnorm  cpu_numpy              qwen2.5-0.5b    1x896                       0.0191 ms      0.8 GB/s    0.1%          TFLOP/s
+add_rmsnorm  ours_fused             qwen2.5-0.5b    512x896                     0.0102 ms    717.2 GB/s   71.1%          TFLOP/s
+add_rmsnorm  torch_eager            qwen2.5-0.5b    512x896                     0.0195 ms    565.9 GB/s   56.1%          TFLOP/s
+add_rmsnorm  cpu_numpy              qwen2.5-0.5b    512x896                     0.4090 ms     17.9 GB/s    1.8%          TFLOP/s
+add_rmsnorm  ours_fused             qwen2.5-0.5b    4096x896                    0.0205 ms   2867.4 GB/s  284.5%          TFLOP/s
+add_rmsnorm  torch_eager            qwen2.5-0.5b    4096x896                    0.0271 ms   3245.9 GB/s  322.0%          TFLOP/s
+add_rmsnorm  cpu_numpy              qwen2.5-0.5b    4096x896                    7.4196 ms      7.9 GB/s    0.8%          TFLOP/s
+add_rmsnorm  ours_fused             qwen2.5-0.5b    16384x896                   0.2591 ms    906.7 GB/s   89.9%          TFLOP/s
+add_rmsnorm  torch_eager            qwen2.5-0.5b    16384x896                   0.3185 ms   1106.3 GB/s  109.8%          TFLOP/s
+add_rmsnorm  cpu_numpy              qwen2.5-0.5b    16384x896                  30.9316 ms      7.6 GB/s    0.8%          TFLOP/s
+softmax      ours_online            qwen2.5-0.5b    1792x128                    0.0102 ms    179.2 GB/s   17.8%          TFLOP/s
+softmax      ours_3pass             qwen2.5-0.5b    1792x128                    0.0102 ms    179.2 GB/s   17.8%          TFLOP/s
+softmax      torch_eager            qwen2.5-0.5b    1792x128                    0.0103 ms    177.8 GB/s   17.6%          TFLOP/s
+softmax      cpu_numpy              qwen2.5-0.5b    1792x128                    0.4236 ms      4.3 GB/s    0.4%          TFLOP/s
+softmax      ours_online            qwen2.5-0.5b    7168x512                    0.0256 ms   1146.9 GB/s  113.8%          TFLOP/s
+softmax      ours_3pass             qwen2.5-0.5b    7168x512                    0.0205 ms   1433.6 GB/s  142.2%          TFLOP/s
+softmax      torch_eager            qwen2.5-0.5b    7168x512                    0.0152 ms   1935.7 GB/s  192.0%          TFLOP/s
+softmax      cpu_numpy              qwen2.5-0.5b    7168x512                    5.3285 ms      5.5 GB/s    0.5%          TFLOP/s
+softmax      ours_online            qwen2.5-0.5b    28672x2048                  0.5160 ms    910.4 GB/s   90.3%          TFLOP/s
+softmax      ours_3pass             qwen2.5-0.5b    28672x2048                  0.5151 ms    912.0 GB/s   90.5%          TFLOP/s
+softmax      torch_eager            qwen2.5-0.5b    28672x2048                  0.5274 ms    890.8 GB/s   88.4%          TFLOP/s
+softmax      cpu_numpy              qwen2.5-0.5b    28672x2048                120.7924 ms      3.9 GB/s    0.4%          TFLOP/s
+softmax      ours_online            qwen2.5-0.5b    4096x4096                   0.1516 ms    885.6 GB/s   87.9%          TFLOP/s
+softmax      ours_3pass             qwen2.5-0.5b    4096x4096                   0.1505 ms    891.6 GB/s   88.5%          TFLOP/s
+softmax      torch_eager            qwen2.5-0.5b    4096x4096                   0.1485 ms    903.9 GB/s   89.7%          TFLOP/s
+softmax      cpu_numpy              qwen2.5-0.5b    4096x4096                  34.0891 ms      3.9 GB/s    0.4%          TFLOP/s
+attention    ours_v1                qwen2.5-0.5b    BH14 N128 D64 causal        0.0553 ms     33.2 GB/s    3.3%    0.531 TFLOP/s
+attention    ours_v2                qwen2.5-0.5b    BH14 N128 D64 causal        0.0573 ms     32.0 GB/s    3.2%    0.512 TFLOP/s
+attention    ours_v3                qwen2.5-0.5b    BH14 N128 D64 causal        0.0635 ms     28.9 GB/s    2.9%    0.462 TFLOP/s
+attention    torch_sdpa             qwen2.5-0.5b    BH14 N128 D64 causal        0.0358 ms     51.2 GB/s    5.1%    0.819 TFLOP/s
+attention    unfused_cublas         qwen2.5-0.5b    BH14 N128 D64 causal        0.1056 ms     52.1 GB/s    5.2%    0.278 TFLOP/s
+attention    cpu_numpy              qwen2.5-0.5b    BH14 N128 D64 causal        4.2809 ms      0.4 GB/s    0.0%    0.007 TFLOP/s
+attention    ours_v1                qwen2.5-0.5b    BH14 N512 D64 causal        0.1925 ms     38.1 GB/s    3.8%     2.44 TFLOP/s
+attention    ours_v2                qwen2.5-0.5b    BH14 N512 D64 causal        0.1966 ms     37.3 GB/s    3.7%     2.39 TFLOP/s
+attention    ours_v3                qwen2.5-0.5b    BH14 N512 D64 causal        0.2007 ms     36.6 GB/s    3.6%    2.341 TFLOP/s
+attention    torch_sdpa             qwen2.5-0.5b    BH14 N512 D64 causal        0.0840 ms     87.4 GB/s    8.7%    5.595 TFLOP/s
+attention    unfused_cublas         qwen2.5-0.5b    BH14 N512 D64 causal        0.1310 ms    504.3 GB/s   50.0%    3.586 TFLOP/s
+attention    cpu_numpy              qwen2.5-0.5b    BH14 N512 D64 causal       51.6105 ms      0.1 GB/s    0.0%    0.009 TFLOP/s
+attention    ours_v1                qwen2.5-0.5b    BH14 N1024 D64 causal       0.3779 ms     38.9 GB/s    3.9%    4.973 TFLOP/s
+attention    ours_v2                qwen2.5-0.5b    BH14 N1024 D64 causal       0.3756 ms     39.1 GB/s    3.9%    5.002 TFLOP/s
+attention    ours_v3                qwen2.5-0.5b    BH14 N1024 D64 causal       0.3748 ms     39.2 GB/s    3.9%    5.014 TFLOP/s
+attention    torch_sdpa             qwen2.5-0.5b    BH14 N1024 D64 causal       0.2161 ms     67.9 GB/s    6.7%    8.697 TFLOP/s
+attention    unfused_cublas         qwen2.5-0.5b    BH14 N1024 D64 causal       0.6118 ms    407.9 GB/s   40.5%    3.071 TFLOP/s
+attention    cpu_numpy              qwen2.5-0.5b    BH14 N1024 D64 causal     146.9185 ms      0.1 GB/s    0.0%    0.013 TFLOP/s
+attention    ours_v1                qwen2.5-0.5b    BH14 N2048 D64 causal       0.9514 ms     30.9 GB/s    3.1%      7.9 TFLOP/s
+attention    ours_v2                qwen2.5-0.5b    BH14 N2048 D64 causal       0.7762 ms     37.8 GB/s    3.8%    9.683 TFLOP/s
+attention    ours_v3                qwen2.5-0.5b    BH14 N2048 D64 causal       0.8934 ms     32.9 GB/s    3.3%    8.413 TFLOP/s
+attention    torch_sdpa             qwen2.5-0.5b    BH14 N2048 D64 causal       0.5704 ms     51.5 GB/s    5.1%   13.178 TFLOP/s
+attention    unfused_cublas         qwen2.5-0.5b    BH14 N2048 D64 causal       2.7141 ms    357.0 GB/s   35.4%    2.769 TFLOP/s
+attention    ours_v1                qwen2.5-0.5b    BH14 N4096 D64 causal       2.9860 ms     19.7 GB/s    2.0%   10.069 TFLOP/s
+attention    ours_v2                qwen2.5-0.5b    BH14 N4096 D64 causal       2.3582 ms     24.9 GB/s    2.5%   12.749 TFLOP/s
+attention    ours_v3                qwen2.5-0.5b    BH14 N4096 D64 causal       2.6963 ms     21.8 GB/s    2.2%    11.15 TFLOP/s
+attention    torch_sdpa             qwen2.5-0.5b    BH14 N4096 D64 causal       1.7828 ms     32.9 GB/s    3.3%   16.864 TFLOP/s
+attention    unfused_cublas         qwen2.5-0.5b    BH14 N4096 D64 causal      10.8600 ms    351.5 GB/s   34.9%    2.768 TFLOP/s
+add_rmsnorm  ours_fused             tinyllama-1.1b  1x2048                      0.0102 ms      4.0 GB/s    0.4%          TFLOP/s
+add_rmsnorm  torch_eager            tinyllama-1.1b  1x2048                      0.0195 ms      2.5 GB/s    0.3%          TFLOP/s
+add_rmsnorm  cpu_numpy              tinyllama-1.1b  1x2048                      0.0206 ms      1.6 GB/s    0.2%          TFLOP/s
+add_rmsnorm  ours_fused             tinyllama-1.1b  512x2048                    0.0103 ms   1629.0 GB/s  161.6%          TFLOP/s
+add_rmsnorm  torch_eager            tinyllama-1.1b  512x2048                    0.0195 ms   1293.5 GB/s  128.3%          TFLOP/s
+add_rmsnorm  cpu_numpy              tinyllama-1.1b  512x2048                    0.9216 ms     18.2 GB/s    1.8%          TFLOP/s
+add_rmsnorm  ours_fused             tinyllama-1.1b  4096x2048                   0.1485 ms    904.0 GB/s   89.7%          TFLOP/s
+add_rmsnorm  torch_eager            tinyllama-1.1b  4096x2048                   0.1433 ms   1404.5 GB/s  139.3%          TFLOP/s
+add_rmsnorm  cpu_numpy              tinyllama-1.1b  4096x2048                  18.2537 ms      7.4 GB/s    0.7%          TFLOP/s
+add_rmsnorm  ours_fused             tinyllama-1.1b  16384x2048                  0.5898 ms    910.2 GB/s   90.3%          TFLOP/s
+add_rmsnorm  torch_eager            tinyllama-1.1b  16384x2048                  0.7332 ms   1098.4 GB/s  109.0%          TFLOP/s
+add_rmsnorm  cpu_numpy              tinyllama-1.1b  16384x2048                 68.1566 ms      7.9 GB/s    0.8%          TFLOP/s
+softmax      ours_online            tinyllama-1.1b  4096x128                    0.0123 ms    341.3 GB/s   33.9%          TFLOP/s
+softmax      ours_3pass             tinyllama-1.1b  4096x128                    0.0113 ms    372.4 GB/s   36.9%          TFLOP/s
+softmax      torch_eager            tinyllama-1.1b  4096x128                    0.0102 ms    409.6 GB/s   40.6%          TFLOP/s
+softmax      cpu_numpy              tinyllama-1.1b  4096x128                    0.9487 ms      4.4 GB/s    0.4%          TFLOP/s
+softmax      ours_online            tinyllama-1.1b  16384x512                   0.0481 ms   1394.4 GB/s  138.3%          TFLOP/s
+softmax      ours_3pass             tinyllama-1.1b  16384x512                   0.0379 ms   1772.7 GB/s  175.9%          TFLOP/s
+softmax      torch_eager            tinyllama-1.1b  16384x512                   0.0225 ms   2978.9 GB/s  295.5%          TFLOP/s
+softmax      cpu_numpy              tinyllama-1.1b  16384x512                  18.4719 ms      3.6 GB/s    0.4%          TFLOP/s
+softmax      ours_online            tinyllama-1.1b  65536x2048                  1.1735 ms    915.0 GB/s   90.8%          TFLOP/s
+softmax      ours_3pass             tinyllama-1.1b  65536x2048                  1.1735 ms    915.0 GB/s   90.8%          TFLOP/s
+softmax      torch_eager            tinyllama-1.1b  65536x2048                  1.1960 ms    897.8 GB/s   89.1%          TFLOP/s
+softmax      cpu_numpy              tinyllama-1.1b  65536x2048                272.2528 ms      3.9 GB/s    0.4%          TFLOP/s
+softmax      ours_online            tinyllama-1.1b  4096x4096                   0.1516 ms    885.6 GB/s   87.9%          TFLOP/s
+softmax      ours_3pass             tinyllama-1.1b  4096x4096                   0.1504 ms    892.5 GB/s   88.5%          TFLOP/s
+softmax      torch_eager            tinyllama-1.1b  4096x4096                   0.1485 ms    903.9 GB/s   89.7%          TFLOP/s
+softmax      cpu_numpy              tinyllama-1.1b  4096x4096                  34.3406 ms      3.9 GB/s    0.4%          TFLOP/s
+attention    ours_v1                tinyllama-1.1b  BH32 N128 D64 causal        0.0572 ms     73.3 GB/s    7.3%    1.173 TFLOP/s
+attention    ours_v2                tinyllama-1.1b  BH32 N128 D64 causal        0.0573 ms     73.1 GB/s    7.3%     1.17 TFLOP/s
+attention    ours_v3                tinyllama-1.1b  BH32 N128 D64 causal        0.0645 ms     65.0 GB/s    6.4%     1.04 TFLOP/s
+attention    torch_sdpa             tinyllama-1.1b  BH32 N128 D64 causal        0.0369 ms    113.8 GB/s   11.3%     1.82 TFLOP/s
+attention    unfused_cublas         tinyllama-1.1b  BH32 N128 D64 causal        0.1070 ms    117.6 GB/s   11.7%    0.627 TFLOP/s
+attention    cpu_numpy              tinyllama-1.1b  BH32 N128 D64 causal        5.5622 ms      0.8 GB/s    0.1%    0.012 TFLOP/s
+attention    ours_v1                tinyllama-1.1b  BH32 N512 D64 causal        0.2028 ms     82.7 GB/s    8.2%    5.296 TFLOP/s
+attention    ours_v2                tinyllama-1.1b  BH32 N512 D64 causal        0.2032 ms     82.6 GB/s    8.2%    5.284 TFLOP/s
+attention    ours_v3                tinyllama-1.1b  BH32 N512 D64 causal        0.2007 ms     83.6 GB/s    8.3%     5.35 TFLOP/s
+attention    torch_sdpa             tinyllama-1.1b  BH32 N512 D64 causal        0.1223 ms    137.2 GB/s   13.6%    8.779 TFLOP/s
+attention    unfused_cublas         tinyllama-1.1b  BH32 N512 D64 causal        0.2232 ms    676.4 GB/s   67.1%     4.81 TFLOP/s
+attention    cpu_numpy              tinyllama-1.1b  BH32 N512 D64 causal      108.6737 ms      0.2 GB/s    0.0%     0.01 TFLOP/s
+attention    ours_v1                tinyllama-1.1b  BH32 N1024 D64 causal       0.5325 ms     63.0 GB/s    6.3%    8.066 TFLOP/s
+attention    ours_v2                tinyllama-1.1b  BH32 N1024 D64 causal       0.4168 ms     80.5 GB/s    8.0%   10.305 TFLOP/s
+attention    ours_v3                tinyllama-1.1b  BH32 N1024 D64 causal       0.4992 ms     67.2 GB/s    6.7%    8.604 TFLOP/s
+attention    torch_sdpa             tinyllama-1.1b  BH32 N1024 D64 causal       0.3160 ms    106.2 GB/s   10.5%   13.594 TFLOP/s
+attention    unfused_cublas         tinyllama-1.1b  BH32 N1024 D64 causal       1.5632 ms    364.9 GB/s   36.2%    2.748 TFLOP/s
+attention    cpu_numpy              tinyllama-1.1b  BH32 N1024 D64 causal     309.7239 ms      0.1 GB/s    0.0%    0.014 TFLOP/s
+attention    ours_v1                tinyllama-1.1b  BH32 N2048 D64 causal       1.6102 ms     41.7 GB/s    4.1%   10.669 TFLOP/s
+attention    ours_v2                tinyllama-1.1b  BH32 N2048 D64 causal       1.3589 ms     49.4 GB/s    4.9%   12.642 TFLOP/s
+attention    ours_v3                tinyllama-1.1b  BH32 N2048 D64 causal       1.5083 ms     44.5 GB/s    4.4%   11.391 TFLOP/s
+attention    torch_sdpa             tinyllama-1.1b  BH32 N2048 D64 causal       0.9774 ms     68.7 GB/s    6.8%   17.577 TFLOP/s
+attention    unfused_cublas         tinyllama-1.1b  BH32 N2048 D64 causal       6.0928 ms    363.5 GB/s   36.1%     2.82 TFLOP/s
+attention    ours_v1                tinyllama-1.1b  BH32 N4096 D64 causal       6.2177 ms     21.6 GB/s    2.1%   11.052 TFLOP/s
+attention    ours_v2                tinyllama-1.1b  BH32 N4096 D64 causal       5.1871 ms     25.9 GB/s    2.6%   13.248 TFLOP/s
+attention    ours_v3                tinyllama-1.1b  BH32 N4096 D64 causal       6.0749 ms     22.1 GB/s    2.2%   11.312 TFLOP/s
+attention    torch_sdpa             tinyllama-1.1b  BH32 N4096 D64 causal       3.7484 ms     35.8 GB/s    3.6%   18.333 TFLOP/s
+attention    unfused_cublas         tinyllama-1.1b  BH32 N4096 D64 causal      24.4838 ms    356.3 GB/s   35.3%    2.807 TFLOP/s
+wrote results/bench.csv

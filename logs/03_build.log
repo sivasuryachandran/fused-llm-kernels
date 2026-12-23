@@ -1,0 +1,158 @@
+TORCH_CUDA_ARCH_LIST=8.9
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+Using pip 26.3.1 from /venv/main/lib/python3.12/site-packages/pip (python 3.12)
+Obtaining file:///root/fused-llm-kernels
+  Checking if build backend supports build_editable: started
+  Running command Checking if build backend supports build_editable
+  Checking if build backend supports build_editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Running command Preparing editable metadata (pyproject.toml)
+  running dist_info
+  creating /tmp/pip-modern-metadata-ri12zuo1/fused_kernels.egg-info
+  writing /tmp/pip-modern-metadata-ri12zuo1/fused_kernels.egg-info/PKG-INFO
+  writing dependency_links to /tmp/pip-modern-metadata-ri12zuo1/fused_kernels.egg-info/dependency_links.txt
+  writing top-level names to /tmp/pip-modern-metadata-ri12zuo1/fused_kernels.egg-info/top_level.txt
+  writing manifest file '/tmp/pip-modern-metadata-ri12zuo1/fused_kernels.egg-info/SOURCES.txt'
+  reading manifest file '/tmp/pip-modern-metadata-ri12zuo1/fused_kernels.egg-info/SOURCES.txt'
+  writing manifest file '/tmp/pip-modern-metadata-ri12zuo1/fused_kernels.egg-info/SOURCES.txt'
+  creating '/tmp/pip-modern-metadata-ri12zuo1/fused_kernels-0.1.0.dist-info'
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: fused_kernels
+  Building editable for fused_kernels (pyproject.toml): started
+  Running command Building editable for fused_kernels (pyproject.toml)
+  running editable_wheel
+  creating /tmp/pip-ephem-wheel-cache-k4nwda9g/wheels/27/9b/c0/28bc0532471ebd50f0216eb16b940f4a72e39f27844fd471a6/tmpf7z8wre_/.tmp-ex3hi4lw/fused_kernels.egg-info
+  writing /tmp/pip-ephem-wheel-cache-k4nwda9g/wheels/27/9b/c0/28bc0532471ebd50f0216eb16b940f4a72e39f27844fd471a6/tmpf7z8wre_/.tmp-ex3hi4lw/fused_kernels.egg-info/PKG-INFO
+  writing dependency_links to /tmp/pip-ephem-wheel-cache-k4nwda9g/wheels/27/9b/c0/28bc0532471ebd50f0216eb16b940f4a72e39f27844fd471a6/tmpf7z8wre_/.tmp-ex3hi4lw/fused_kernels.egg-info/dependency_links.txt
+  writing top-level names to /tmp/pip-ephem-wheel-cache-k4nwda9g/wheels/27/9b/c0/28bc0532471ebd50f0216eb16b940f4a72e39f27844fd471a6/tmpf7z8wre_/.tmp-ex3hi4lw/fused_kernels.egg-info/top_level.txt
+  writing manifest file '/tmp/pip-ephem-wheel-cache-k4nwda9g/wheels/27/9b/c0/28bc0532471ebd50f0216eb16b940f4a72e39f27844fd471a6/tmpf7z8wre_/.tmp-ex3hi4lw/fused_kernels.egg-info/SOURCES.txt'
+  reading manifest file '/tmp/pip-ephem-wheel-cache-k4nwda9g/wheels/27/9b/c0/28bc0532471ebd50f0216eb16b940f4a72e39f27844fd471a6/tmpf7z8wre_/.tmp-ex3hi4lw/fused_kernels.egg-info/SOURCES.txt'
+  writing manifest file '/tmp/pip-ephem-wheel-cache-k4nwda9g/wheels/27/9b/c0/28bc0532471ebd50f0216eb16b940f4a72e39f27844fd471a6/tmpf7z8wre_/.tmp-ex3hi4lw/fused_kernels.egg-info/SOURCES.txt'
+  creating '/tmp/pip-ephem-wheel-cache-k4nwda9g/wheels/27/9b/c0/28bc0532471ebd50f0216eb16b940f4a72e39f27844fd471a6/tmpf7z8wre_/.tmp-ex3hi4lw/fused_kernels-0.1.0.dist-info'
+  creating /tmp/pip-ephem-wheel-cache-k4nwda9g/wheels/27/9b/c0/28bc0532471ebd50f0216eb16b940f4a72e39f27844fd471a6/tmpf7z8wre_/.tmp-ex3hi4lw/fused_kernels-0.1.0.dist-info/WHEEL
+  running build_py
+  running build_ext
+  W1223 02:55:15.395000 2828 site-packages/torch/utils/cpp_extension.py:662] There are no g++ version bounds defined for CUDA version 13.2
+  building 'fused_kernels._C' extension
+  [1/4] c++ -MMD -MF /tmp/tmpf0rlr3aa.build-temp/csrc/bindings.o.d -pthread -B /venv/main/compiler_compat -fno-strict-overflow -Wsign-compare -DNDEBUG -O2 -Wall -fPIC -O2 -fno-merge-constants -isystem /venv/main/include -fdebug-prefix-map=/home/conda/feedstock_root/build_artifacts/python-split_1793013978562/work=/usr/local/src/conda/python-split-3.12.16 -fPIC -O2 -fno-merge-constants -isystem /venv/main/include -fdebug-prefix-map=/home/conda/feedstock_root/build_artifacts/python-split_1793013978562/work=/usr/local/src/conda/python-split-3.12.16 -fPIC -I/venv/main/lib/python3.12/site-packages/torch/include -I/venv/main/lib/python3.12/site-packages/torch/include/torch/csrc/api/include -I/usr/local/cuda/include -I/venv/main/include/python3.12 -c -c /root/fused-llm-kernels/csrc/bindings.cpp -o /tmp/tmpf0rlr3aa.build-temp/csrc/bindings.o -O3 -DTORCH_API_INCLUDE_EXTENSION_H -DTORCH_EXTENSION_NAME=_C -std=c++20
+  [2/4] /usr/local/cuda/bin/nvcc -MD -MF /tmp/tmpf0rlr3aa.build-temp/csrc/softmax.o.d -I/venv/main/lib/python3.12/site-packages/torch/include -I/venv/main/lib/python3.12/site-packages/torch/include/torch/csrc/api/include -I/usr/local/cuda/include -I/venv/main/include/python3.12 -c -c /root/fused-llm-kernels/csrc/softmax.cu -o /tmp/tmpf0rlr3aa.build-temp/csrc/softmax.o -D__CUDA_NO_HALF_OPERATORS__ -D__CUDA_NO_HALF_CONVERSIONS__ -D__CUDA_NO_BFLOAT16_CONVERSIONS__ -D__CUDA_NO_HALF2_OPERATORS__ --expt-relaxed-constexpr --compiler-options ''"'"'-fPIC'"'"'' -O3 -lineinfo -Xptxas -v -DTORCH_API_INCLUDE_EXTENSION_H -DTORCH_EXTENSION_NAME=_C -gencode=arch=compute_89,code=sm_89 -std=c++20
+  ptxas info    : 46 bytes gmem, 368 bytes cmem[4]
+  ptxas info    : Compiling entry function '_ZN43_GLOBAL__N__7a247176_10_softmax_cu_aa00b58815softmax3_kernelILi256EEEvPKfPfi' for 'sm_89'
+  ptxas info    : Function properties for _ZN43_GLOBAL__N__7a247176_10_softmax_cu_aa00b58815softmax3_kernelILi256EEEvPKfPfi
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 38 registers, used 1 barriers, 256 bytes smem, 372 bytes cmem[0]
+  ptxas info    : Compile time = 20.518 ms
+  ptxas info    : Compiling entry function '_ZN43_GLOBAL__N__7a247176_10_softmax_cu_aa00b58821online_softmax_kernelILi256EEEvPKfPfi' for 'sm_89'
+  ptxas info    : Function properties for _ZN43_GLOBAL__N__7a247176_10_softmax_cu_aa00b58821online_softmax_kernelILi256EEEvPKfPfi
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 24 registers, used 1 barriers, 256 bytes smem, 372 bytes cmem[0]
+  ptxas info    : Compile time = 22.810 ms
+  ptxas info    : Compiling entry function '_ZN3cub16_V_300200_SM_8906detail11EmptyKernelIvEEvv' for 'sm_89'
+  ptxas info    : Function properties for _ZN3cub16_V_300200_SM_8906detail11EmptyKernelIvEEvv
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 4 registers, used 0 barriers, 352 bytes cmem[0]
+  ptxas info    : Compile time = 0.349 ms
+  [3/4] /usr/local/cuda/bin/nvcc -MD -MF /tmp/tmpf0rlr3aa.build-temp/csrc/rmsnorm.o.d -I/venv/main/lib/python3.12/site-packages/torch/include -I/venv/main/lib/python3.12/site-packages/torch/include/torch/csrc/api/include -I/usr/local/cuda/include -I/venv/main/include/python3.12 -c -c /root/fused-llm-kernels/csrc/rmsnorm.cu -o /tmp/tmpf0rlr3aa.build-temp/csrc/rmsnorm.o -D__CUDA_NO_HALF_OPERATORS__ -D__CUDA_NO_HALF_CONVERSIONS__ -D__CUDA_NO_BFLOAT16_CONVERSIONS__ -D__CUDA_NO_HALF2_OPERATORS__ --expt-relaxed-constexpr --compiler-options ''"'"'-fPIC'"'"'' -O3 -lineinfo -Xptxas -v -DTORCH_API_INCLUDE_EXTENSION_H -DTORCH_EXTENSION_NAME=_C -gencode=arch=compute_89,code=sm_89 -std=c++20
+  ptxas info    : 46 bytes gmem, 368 bytes cmem[4]
+  ptxas info    : Compiling entry function '_ZN43_GLOBAL__N__41aa25f5_10_rmsnorm_cu_2430306921rmsnorm_scalar_kernelILi256ELb1EEEvPKfPfS2_S3_if' for 'sm_89'
+  ptxas info    : Function properties for _ZN43_GLOBAL__N__41aa25f5_10_rmsnorm_cu_2430306921rmsnorm_scalar_kernelILi256ELb1EEEvPKfPfS2_S3_if
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 26 registers, used 1 barriers, 128 bytes smem, 392 bytes cmem[0]
+  ptxas info    : Compile time = 15.555 ms
+  ptxas info    : Compiling entry function '_ZN43_GLOBAL__N__41aa25f5_10_rmsnorm_cu_2430306919rmsnorm_vec4_kernelILi256ELb1EEEvPKfPfS2_S3_if' for 'sm_89'
+  ptxas info    : Function properties for _ZN43_GLOBAL__N__41aa25f5_10_rmsnorm_cu_2430306919rmsnorm_vec4_kernelILi256ELb1EEEvPKfPfS2_S3_if
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 40 registers, used 1 barriers, 128 bytes smem, 392 bytes cmem[0]
+  ptxas info    : Compile time = 16.690 ms
+  ptxas info    : Compiling entry function '_ZN43_GLOBAL__N__41aa25f5_10_rmsnorm_cu_2430306921rmsnorm_scalar_kernelILi256ELb0EEEvPKfPfS2_S3_if' for 'sm_89'
+  ptxas info    : Function properties for _ZN43_GLOBAL__N__41aa25f5_10_rmsnorm_cu_2430306921rmsnorm_scalar_kernelILi256ELb0EEEvPKfPfS2_S3_if
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 39 registers, used 1 barriers, 128 bytes smem, 392 bytes cmem[0]
+  ptxas info    : Compile time = 15.381 ms
+  ptxas info    : Compiling entry function '_ZN43_GLOBAL__N__41aa25f5_10_rmsnorm_cu_2430306919rmsnorm_vec4_kernelILi256ELb0EEEvPKfPfS2_S3_if' for 'sm_89'
+  ptxas info    : Function properties for _ZN43_GLOBAL__N__41aa25f5_10_rmsnorm_cu_2430306919rmsnorm_vec4_kernelILi256ELb0EEEvPKfPfS2_S3_if
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 40 registers, used 1 barriers, 128 bytes smem, 392 bytes cmem[0]
+  ptxas info    : Compile time = 18.748 ms
+  ptxas info    : Compiling entry function '_ZN3cub16_V_300200_SM_8906detail11EmptyKernelIvEEvv' for 'sm_89'
+  ptxas info    : Function properties for _ZN3cub16_V_300200_SM_8906detail11EmptyKernelIvEEvv
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 4 registers, used 0 barriers, 352 bytes cmem[0]
+  ptxas info    : Compile time = 0.347 ms
+  [4/4] /usr/local/cuda/bin/nvcc -MD -MF /tmp/tmpf0rlr3aa.build-temp/csrc/attention.o.d -I/venv/main/lib/python3.12/site-packages/torch/include -I/venv/main/lib/python3.12/site-packages/torch/include/torch/csrc/api/include -I/usr/local/cuda/include -I/venv/main/include/python3.12 -c -c /root/fused-llm-kernels/csrc/attention.cu -o /tmp/tmpf0rlr3aa.build-temp/csrc/attention.o -D__CUDA_NO_HALF_OPERATORS__ -D__CUDA_NO_HALF_CONVERSIONS__ -D__CUDA_NO_BFLOAT16_CONVERSIONS__ -D__CUDA_NO_HALF2_OPERATORS__ --expt-relaxed-constexpr --compiler-options ''"'"'-fPIC'"'"'' -O3 -lineinfo -Xptxas -v -DTORCH_API_INCLUDE_EXTENSION_H -DTORCH_EXTENSION_NAME=_C -gencode=arch=compute_89,code=sm_89 -std=c++20
+  ptxas info    : 46 bytes gmem, 368 bytes cmem[4]
+  ptxas info    : Compiling entry function '_ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b417flash_attn_fwd_v3ILi32ELi32EEEvPKfS2_S2_Pfifb' for 'sm_89'
+  ptxas info    : Function properties for _ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b417flash_attn_fwd_v3ILi32ELi32EEEvPKfS2_S2_Pfifb
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 141 registers, used 1 barriers, 16640 bytes smem, 393 bytes cmem[0]
+  ptxas info    : Compile time = 191.790 ms
+  ptxas info    : Compiling entry function '_ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b417flash_attn_fwd_v2ILi32ELi32EEEvPKfS2_S2_Pfifb' for 'sm_89'
+  ptxas info    : Function properties for _ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b417flash_attn_fwd_v2ILi32ELi32EEEvPKfS2_S2_Pfifb
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 128 registers, used 1 barriers, 8192 bytes smem, 393 bytes cmem[0]
+  ptxas info    : Compile time = 210.093 ms
+  ptxas info    : Compiling entry function '_ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b417flash_attn_fwd_v1ILi32ELi64EEEvPKfS2_S2_Pfifb' for 'sm_89'
+  ptxas info    : Function properties for _ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b417flash_attn_fwd_v1ILi32ELi64EEEvPKfS2_S2_Pfifb
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 102 registers, used 1 barriers, 16384 bytes smem, 393 bytes cmem[0]
+  ptxas info    : Compile time = 16.966 ms
+  ptxas info    : Compiling entry function '_ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b417flash_attn_fwd_v3ILi64ELi32EEEvPKfS2_S2_Pfifb' for 'sm_89'
+  ptxas info    : Function properties for _ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b417flash_attn_fwd_v3ILi64ELi32EEEvPKfS2_S2_Pfifb
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 215 registers, used 1 barriers, 33024 bytes smem, 393 bytes cmem[0]
+  ptxas info    : Compile time = 376.972 ms
+  ptxas info    : Compiling entry function '_ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b417flash_attn_fwd_v2ILi64ELi32EEEvPKfS2_S2_Pfifb' for 'sm_89'
+  ptxas info    : Function properties for _ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b417flash_attn_fwd_v2ILi64ELi32EEEvPKfS2_S2_Pfifb
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 217 registers, used 1 barriers, 16384 bytes smem, 393 bytes cmem[0]
+  ptxas info    : Compile time = 437.949 ms
+  ptxas info    : Compiling entry function '_ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b417flash_attn_fwd_v1ILi64ELi64EEEvPKfS2_S2_Pfifb' for 'sm_89'
+  ptxas info    : Function properties for _ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b417flash_attn_fwd_v1ILi64ELi64EEEvPKfS2_S2_Pfifb
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 166 registers, used 1 barriers, 32768 bytes smem, 393 bytes cmem[0]
+  ptxas info    : Compile time = 29.112 ms
+  ptxas info    : Compiling entry function '_ZN3cub16_V_300200_SM_8906detail11EmptyKernelIvEEvv' for 'sm_89'
+  ptxas info    : Function properties for _ZN3cub16_V_300200_SM_8906detail11EmptyKernelIvEEvv
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 4 registers, used 0 barriers, 352 bytes cmem[0]
+  ptxas info    : Compile time = 0.443 ms
+  g++ -pthread -B /venv/main/compiler_compat -fno-strict-overflow -Wsign-compare -DNDEBUG -O2 -Wall -fPIC -O2 -fno-merge-constants -isystem /venv/main/include -fdebug-prefix-map=/home/conda/feedstock_root/build_artifacts/python-split_1793013978562/work=/usr/local/src/conda/python-split-3.12.16 -fPIC -O2 -fno-merge-constants -isystem /venv/main/include -fdebug-prefix-map=/home/conda/feedstock_root/build_artifacts/python-split_1793013978562/work=/usr/local/src/conda/python-split-3.12.16 -shared -Wl,--allow-shlib-undefined -Wl,-rpath,/venv/main/lib -Wl,-rpath-link,/venv/main/lib -L/venv/main/lib -Wl,--allow-shlib-undefined -Wl,-rpath,/venv/main/lib -Wl,-rpath-link,/venv/main/lib -L/venv/main/lib /tmp/tmpf0rlr3aa.build-temp/csrc/attention.o /tmp/tmpf0rlr3aa.build-temp/csrc/bindings.o /tmp/tmpf0rlr3aa.build-temp/csrc/rmsnorm.o /tmp/tmpf0rlr3aa.build-temp/csrc/softmax.o -L/venv/main/lib/python3.12/site-packages/torch/lib -L/usr/local/cuda/lib64 -lc10 -ltorch -ltorch_cpu -ltorch_python -lcudart -lc10_cuda -ltorch_cuda -o /tmp/tmpl0iprjgt.build-lib/fused_kernels/_C.cpython-312-x86_64-linux-gnu.so
+  copying /tmp/tmpl0iprjgt.build-lib/fused_kernels/_C.cpython-312-x86_64-linux-gnu.so -> fused_kernels
+  Editable install will be performed using a meta path finder.
+
+  Options like `package-data`, `include/exclude-package-data` or
+  `packages.find.exclude/include` may have no effect.
+
+  adding '__editable___fused_kernels_0_1_0_finder.py'
+  adding '__editable__.fused_kernels-0.1.0.pth'
+  creating '/tmp/pip-ephem-wheel-cache-k4nwda9g/wheels/27/9b/c0/28bc0532471ebd50f0216eb16b940f4a72e39f27844fd471a6/tmpf7z8wre_/.tmp-ex3hi4lw/fused_kernels-0.1.0-0.editable-cp312-cp312-linux_x86_64.whl' and adding '/tmp/tmpqo9egzcefused_kernels-0.1.0-0.editable-cp312-cp312-linux_x86_64.whl' to it
+  adding 'fused_kernels-0.1.0.dist-info/METADATA'
+  adding 'fused_kernels-0.1.0.dist-info/WHEEL'
+  adding 'fused_kernels-0.1.0.dist-info/top_level.txt'
+  adding 'fused_kernels-0.1.0.dist-info/RECORD'
+  Building editable for fused_kernels (pyproject.toml): finished with status 'done'
+  /venv/main/lib/python3.12/site-packages/setuptools/command/editable_wheel.py:354: BuildBackendWarning: Editable installation.
+  !!
+  
+          ********************************************************************************
+          Please be careful with folders in your working directory with the same
+          name as your package as they may take precedence during imports.
+          ********************************************************************************
+  
+  !!
+    with strategy, WheelFile(wheel_path, "w") as wheel_obj:
+  Created wheel for fused_kernels: filename=fused_kernels-0.1.0-0.editable-cp312-cp312-linux_x86_64.whl size=2713 sha256=80d5f0da4322aeffe1b392ac5c2788576791bee882c0f67138afe99c13e1d679
+  Stored in directory: /tmp/pip-ephem-wheel-cache-k4nwda9g/wheels/27/9b/c0/28bc0532471ebd50f0216eb16b940f4a72e39f27844fd471a6
+Successfully built fused_kernels
+Installing collected packages: fused_kernels
+  Attempting uninstall: fused_kernels
+    Found existing installation: fused_kernels 0.1.0
+    Uninstalling fused_kernels-0.1.0:
+      Removing file or directory /venv/main/lib/python3.12/site-packages/__editable__.fused_kernels-0.1.0.pth
+      Removing file or directory /venv/main/lib/python3.12/site-packages/__editable___fused_kernels_0_1_0_finder.py
+      Removing file or directory /venv/main/lib/python3.12/site-packages/__pycache__/__editable___fused_kernels_0_1_0_finder.cpython-312.pyc
+      Removing file or directory /venv/main/lib/python3.12/site-packages/fused_kernels-0.1.0.dist-info/
+      Successfully uninstalled fused_kernels-0.1.0
+Successfully installed fused_kernels-0.1.0
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+import OK /root/fused-llm-kernels/fused_kernels/__init__.py
