@@ -1,0 +1,26 @@
+kernel,impl,size,warm_us,cold_us,cold_readflush_us,reps,gpu,torch
+add_rmsnorm,ours_fused,1024x2048,26.05,43.01,22.78,100,NVIDIA GeForce RTX 4090,2.6.0+cu124
+add_rmsnorm,torch_unfused,1024x2048,75.74,61.44,46.08,100,NVIDIA GeForce RTX 4090,2.6.0+cu124
+add_rmsnorm,ours_fused,2048x2048,26.51,80.82,40.96,100,NVIDIA GeForce RTX 4090,2.6.0+cu124
+add_rmsnorm,torch_unfused,2048x2048,101.38,105.47,76.8,100,NVIDIA GeForce RTX 4090,2.6.0+cu124
+add_rmsnorm,ours_fused,4096x2048,159.74,152.58,93.25,100,NVIDIA GeForce RTX 4090,2.6.0+cu124
+add_rmsnorm,torch_unfused,4096x2048,206.3,198.66,158.72,100,NVIDIA GeForce RTX 4090,2.6.0+cu124
+add_rmsnorm,ours_fused,8192x2048,303.1,300.03,241.66,100,NVIDIA GeForce RTX 4090,2.6.0+cu124
+add_rmsnorm,torch_unfused,8192x2048,689.97,681.98,622.59,100,NVIDIA GeForce RTX 4090,2.6.0+cu124
+add_rmsnorm,ours_fused,16384x2048,594.45,591.87,532.62,100,NVIDIA GeForce RTX 4090,2.6.0+cu124
+add_rmsnorm,torch_unfused,16384x2048,1462.16,1453.2,1394.69,100,NVIDIA GeForce RTX 4090,2.6.0+cu124
+softmax,ours_online,1024x2048,18.22,24.58,13.31,100,NVIDIA GeForce RTX 4090,2.6.0+cu124
+softmax,ours_online,2048x2048,19.46,44.22,22.53,100,NVIDIA GeForce RTX 4090,2.6.0+cu124
+softmax,ours_online,4096x2048,30.21,82.72,39.94,100,NVIDIA GeForce RTX 4090,2.6.0+cu124
+softmax,ours_online,8192x2048,160.24,151.55,98.3,100,NVIDIA GeForce RTX 4090,2.6.0+cu124
+softmax,ours_online,16384x2048,301.06,297.98,239.62,100,NVIDIA GeForce RTX 4090,2.6.0+cu124
+attention,ours_v2,qwen2.5-0.5b BH14 N128 D64 causal,61.31,77.82,78.85,30,NVIDIA GeForce RTX 4090,2.6.0+cu124
+attention,ours_v2,qwen2.5-0.5b BH14 N512 D64 causal,203.78,274.43,267.26,30,NVIDIA GeForce RTX 4090,2.6.0+cu124
+attention,ours_v2,qwen2.5-0.5b BH14 N1024 D64 causal,385.14,506.96,498.69,30,NVIDIA GeForce RTX 4090,2.6.0+cu124
+attention,ours_v2,qwen2.5-0.5b BH14 N2048 D64 causal,788.43,1011.71,1004.46,30,NVIDIA GeForce RTX 4090,2.6.0+cu124
+attention,ours_v2,qwen2.5-0.5b BH14 N4096 D64 causal,2373.07,2998.27,2985.1,30,NVIDIA GeForce RTX 4090,2.6.0+cu124
+attention,ours_v2,tinyllama-1.1b BH32 N128 D64 causal,61.44,81.92,79.87,30,NVIDIA GeForce RTX 4090,2.6.0+cu124
+attention,ours_v2,tinyllama-1.1b BH32 N512 D64 causal,208.9,284.67,275.46,30,NVIDIA GeForce RTX 4090,2.6.0+cu124
+attention,ours_v2,tinyllama-1.1b BH32 N1024 D64 causal,422.91,542.72,532.48,30,NVIDIA GeForce RTX 4090,2.6.0+cu124
+attention,ours_v2,tinyllama-1.1b BH32 N2048 D64 causal,1370.06,1741.82,1724.9,30,NVIDIA GeForce RTX 4090,2.6.0+cu124
+attention,ours_v2,tinyllama-1.1b BH32 N4096 D64 causal,5214.7,5232.62,5201.92,30,NVIDIA GeForce RTX 4090,2.6.0+cu124

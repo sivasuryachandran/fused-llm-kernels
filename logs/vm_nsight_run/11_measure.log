@@ -1,0 +1,28 @@
+flush check, add_rmsnorm 1024x2048: warm 21.5 us | cold (write flush) 43.0 us | cold (read flush) 23.6 us
+flush check: PASS (write flush 2.00x warm; read flush 1.10x warm, cross-check only)
+add_rmsnorm  ours_fused     1024x2048                            warm      26.1 us  cold      43.0 us  (read flush      22.8)  predicted      55.1 us
+add_rmsnorm  torch_unfused  1024x2048                            warm      75.7 us  cold      61.4 us  (read flush      46.1)  predicted      82.7 us
+add_rmsnorm  ours_fused     2048x2048                            warm      26.5 us  cold      80.8 us  (read flush      41.0)  predicted      91.8 us
+add_rmsnorm  torch_unfused  2048x2048                            warm     101.4 us  cold     105.5 us  (read flush      76.8)  predicted     128.6 us
+add_rmsnorm  ours_fused     4096x2048                            warm     159.7 us  cold     152.6 us  (read flush      93.2)  predicted     165.1 us
+add_rmsnorm  torch_unfused  4096x2048                            warm     206.3 us  cold     198.7 us  (read flush     158.7)  predicted     220.2 us
+add_rmsnorm  ours_fused     8192x2048                            warm     303.1 us  cold     300.0 us  (read flush     241.7)  predicted     311.7 us
+add_rmsnorm  torch_unfused  8192x2048                            warm     690.0 us  cold     682.0 us  (read flush     622.6)  predicted     403.4 us
+add_rmsnorm  ours_fused     16384x2048                           warm     594.5 us  cold     591.9 us  (read flush     532.6)  predicted     604.9 us
+add_rmsnorm  torch_unfused  16384x2048                           warm    1462.2 us  cold    1453.2 us  (read flush    1394.7)  predicted     770.0 us
+softmax      ours_online    1024x2048                            warm      18.2 us  cold      24.6 us  (read flush      13.3)  predicted      36.8 us
+softmax      ours_online    2048x2048                            warm      19.5 us  cold      44.2 us  (read flush      22.5)  predicted      55.1 us
+softmax      ours_online    4096x2048                            warm      30.2 us  cold      82.7 us  (read flush      39.9)  predicted      91.8 us
+softmax      ours_online    8192x2048                            warm     160.2 us  cold     151.6 us  (read flush      98.3)  predicted     165.1 us
+softmax      ours_online    16384x2048                           warm     301.1 us  cold     298.0 us  (read flush     239.6)  predicted     311.7 us
+attention    ours_v2        qwen2.5-0.5b BH14 N128 D64 causal    warm      61.3 us  cold      77.8 us  (read flush      78.8)  predicted      20.5 us
+attention    ours_v2        qwen2.5-0.5b BH14 N512 D64 causal    warm     203.8 us  cold     274.4 us  (read flush     267.3)  predicted      26.5 us
+attention    ours_v2        qwen2.5-0.5b BH14 N1024 D64 causal   warm     385.1 us  cold     507.0 us  (read flush     498.7)  predicted      41.8 us
+attention    ours_v2        qwen2.5-0.5b BH14 N2048 D64 causal   warm     788.4 us  cold    1011.7 us  (read flush    1004.5)  predicted     111.7 us
+attention    ours_v2        qwen2.5-0.5b BH14 N4096 D64 causal   warm    2373.1 us  cold    2998.3 us  (read flush    2985.1)  predicted     391.3 us
+attention    ours_v2        tinyllama-1.1b BH32 N128 D64 causal  warm      61.4 us  cold      81.9 us  (read flush      79.9)  predicted      23.0 us
+attention    ours_v2        tinyllama-1.1b BH32 N512 D64 causal  warm     208.9 us  cold     284.7 us  (read flush     275.5)  predicted      36.8 us
+attention    ours_v2        tinyllama-1.1b BH32 N1024 D64 causal warm     422.9 us  cold     542.7 us  (read flush     532.5)  predicted      71.8 us
+attention    ours_v2        tinyllama-1.1b BH32 N2048 D64 causal warm    1370.1 us  cold    1741.8 us  (read flush    1724.9)  predicted     231.6 us
+attention    ours_v2        tinyllama-1.1b BH32 N4096 D64 causal warm    5214.7 us  cold    5232.6 us  (read flush    5201.9)  predicted     870.7 us
+wrote results/measured_for_model.csv

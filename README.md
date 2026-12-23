@@ -36,14 +36,16 @@ device-to-device copy measured 916 GB/s in this run; fp32 peak 82.6 TFLOP/s. TF3
 Two bandwidth columns: "% of 1,008" is against the spec sheet; "% of 897" is against an achievable-bandwidth
 figure measured earlier on this card. This run's own copy test reached 916 GB/s, which is why some kernels
 exceed 100% of 897: against 916 they are at 97–99%. In short, both memory-bound kernels run at the practical
-limit of the card. Occupancy is **theoretical**, computed from the compiler's register and shared-memory report
-(`bench/occupancy.py`), not measured; see "Nsight Compute" below.
+limit of the card. Occupancy in this table is **theoretical**, computed from the compiler's register and
+shared-memory report (`bench/occupancy.py`); measured (achieved) occupancy is in "Nsight Compute" below.
 
 ![roofline](results/roofline.png)
 
-The roofline uses model-based byte counts from `bench.py` (Nsight couldn't run) and only shapes larger than the
-72 MB L2 cache. RMSNorm and softmax sit on the bandwidth roof. Attention sits in the compute region at
-13.2 TFLOP/s (v2), 16% of the fp32 peak: limited by neither roof, which points to latency and occupancy.
+The roofline is measured: DRAM bytes, time and fp32 instruction counts all come from Nsight Compute
+(`results/ncu_metrics.csv`, normal boost clocks), on a second RTX 4090 (a Vast.ai VM; see "Nsight Compute").
+RMSNorm and softmax sit on the bandwidth roof at 920–922 GB/s. Attention sits in the compute region (about 354
+FLOP per DRAM byte, because K/V re-reads hit L2) at 10.4 TFLOP/s for v2, 13% of the fp32 peak: under neither
+roof, which Nsight attributes to latency and low occupancy.
 
 ### What the numbers say
 
@@ -63,8 +65,8 @@ for short rows; ours doesn't.
 **Attention: v2 helped, v3 didn't.** Per-tile rescaling (v2) cut time 16% vs v1 at N = 2,048 and 4,096.
 Coalescing the Q loads and O stores (v3) made it 11% slower than v2. Q and O are touched once per row, a
 tiny share of the traffic, while v3's extra 16.6 KB of shared memory drops resident blocks per SM from 4 to 3
-(theoretical occupancy 16.7% → 12.5%). That's the likely cause, but without Nsight it remains a hypothesis. So
-`fk.attention` uses v2. At N ≥ 2,048 every version is 2.9–4.7× faster than the unfused cuBLAS path (v2: 3.5–4.7×), and v2 runs
+(theoretical occupancy 16.7% → 12.5%). Nsight confirms the occupancy drop: achieved occupancy 13.5% for v2 and
+10.9% for v3, and v3 takes 12% longer under the profiler. So `fk.attention` uses v2. At N ≥ 2,048 every version is 2.9–4.7× faster than the unfused cuBLAS path (v2: 3.5–4.7×), and v2 runs
 at 0.72× of SDPA. All three hold 64-float q and o arrays in registers (166–217 registers per thread), which caps
 occupancy at 12.5–16.7%. That is the main limit of the one-thread-per-row design.
 
@@ -86,12 +88,49 @@ attention BH 32, N 1,024 takes 310 ms (743× slower than v2).
   the partials (one line in each helper). Racecheck is now clean.
 - Compiler report: no register spills in any kernel.
 
-### Nsight Compute: not yet run
+### Nsight Compute: memory-bound or not
 
-The Vast.ai instance is a Docker container, and `ncu` fails there with `ERR_NVGPUCTRPERM` (GPU performance
-counters are locked by the host; `logs/02_ncu_probe.log`). `scripts/ncu_all.sh` is ready for a full VM or bare
-metal. Until then, achieved occupancy, measured DRAM bytes and a measured roofline are missing, and the v3
-explanation above is a hypothesis. See `GPU_RUNBOOK.md`.
+Profiled on a Vast.ai RTX 4090 **VM** (KVM, driver 580.95, CUDA 12.4, PyTorch 2.6), as root; the container used for
+the table above blocks the GPU counters (`ERR_NVGPUCTRPERM`). Full reports for all 7 kernels are in the release
+tarball (`.ncu-rep`, not in git); `results/ncu_summary.md` is the table below. Large shapes only (RMSNorm
+16,384 × 2,048, softmax 65,536 × 2,048, attention BH 32, N 2,048), so the data can't hide in the 72 MB L2. Times
+are at the profiler's locked base clock, so they are slower than the benchmark table.
+
+| Kernel | Time (µs) | Compute % | Memory % | DRAM % | Achieved / theoretical occupancy | Top stalls (cycles per instruction) | Verdict |
+| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
+| RMSNorm | 243.6 | 8.2 | 93.3 | 93.3 | 85.6% / 100% | long scoreboard 98.5, barrier 15.3 | memory-bound |
+| add + RMSNorm | 538.5 | 4.3 | 93.3 | 93.3 | 89.6% / 100% | long scoreboard 143.6, barrier 36.7 | memory-bound |
+| online softmax | 1122.5 | 25.2 | 93.6 | 93.6 | 89.8% / 100% | long scoreboard 32.0, barrier 4.6 | memory-bound |
+| 3-pass softmax | 1126.3 | 17.1 | 93.4 | 93.4 | 89.6% / 100% | long scoreboard 42.4, barrier 13.4 | memory-bound |
+| attention v1 | 2300.4 | 23.8 | 23.5 | 2.3 | 11.0% / 12.5% | long scoreboard 1.4, wait 1.1 | latency-bound |
+| attention v2 | 2014.6 | 26.8 | 26.8 | 2.6 | 13.5% / 16.7% | long scoreboard 2.1, wait 1.5 | latency-bound |
+| attention v3 | 2254.4 | 24.1 | 24.1 | 2.3 | 10.9% / 12.5% | long scoreboard 2.2, wait 1.5 | latency-bound |
+
+Verdict rule (Nsight's own): whichever of memory % or compute % is higher and at least 60% is the limit; below
+60% on both means latency-bound.
+
+- **RMSNorm and softmax are memory-bound and at the limit:** DRAM at 93% of peak, compute under 26%, 86–90%
+  achieved occupancy. Their warps mostly wait on global loads (long scoreboard), which is what a kernel streaming
+  at full DRAM bandwidth should look like. There is little left to gain in these kernels.
+- **Attention is latency-bound, not memory- or compute-bound:** both throughputs at ~27%, DRAM at 2.6%.
+  239 registers per thread (this build) allow only 4 blocks of 2 warps per SM, so 16.7% theoretical occupancy;
+  each scheduler has 0.34 eligible warps per cycle and issues on 30% of cycles. The fix is more warps per SM
+  (fewer registers per thread, or several threads per query row), not fewer bytes.
+- **Bytes counted vs measured** (`results/ncu_bytes.csv`): DRAM reads match the hand count within 0.2% for
+  all three kernels, including attention, whose K/V re-reads (368 MB of L2 requests) hit L2 as predicted. DRAM
+  writes come in short because outputs are still in the write-back L2 when the kernel ends.
+
+### Performance model and cold-cache timing
+
+`results/perf_model.md` predicts every kernel's time from its byte and FLOP counts before measuring
+(`bench/perf_model.py`, committed before the benchmark ran), then compares against warm and cold-L2 timings.
+It holds within 15% for large memory-bound shapes (fused add + RMSNorm ≥ 4K tokens, softmax ≥ 8K) and misses
+where the data fits in L2, where PyTorch's unfused path runs 7 kernels instead of the assumed 2, and for attention
+(measured 2.7–12× slower than predicted, for the latency reasons above). `bench.py --cold` flushes L2 before
+every timed run; `results/cold_vs_warm.md` compares warm and cold (these two runs used PyTorch 2.6, whose
+baselines are not comparable with the table above).
+
+![predicted vs measured](results/perf_model.png)
 
 ## Reproduce
 
@@ -101,8 +140,14 @@ pip install -r requirements.txt
 pip install -e . --no-build-isolation        # builds fused_kernels._C (set TORCH_CUDA_ARCH_LIST to your GPU)
 pytest                                       # CUDA tests + CPU NumPy-port tests
 python bench/bench.py                        # results/bench.csv, results/bench_env.txt
-scripts/ncu_all.sh                           # Nsight Compute reports + results/ncu_metrics.csv
-python bench/roofline.py --min-bytes 1e8     # results/roofline.png (only shapes larger than L2)
+scripts/ncu_all.sh                           # Nsight Compute reports, results/ncu_metrics.csv, results/ncu_summary.md
+python bench/roofline.py                     # results/roofline.png (measured when ncu_metrics.csv exists)
+python bench/bench.py --cold-vs-warm         # results/cold_vs_warm.{csv,md}; --cold times everything with a cold L2
+python bench/machine_numbers.py              # perf model: copy bandwidth + launch overhead of this GPU
+python bench/perf_model.py                   # predictions (results/predictions.csv), before measuring
+python bench/measure_for_model.py            # warm + cold measurements of the same cases
+python bench/ncu_bytes.py                    # Nsight DRAM bytes vs counted bytes
+python bench/perf_report.py                  # results/perf_model.md + results/perf_model.png
 python bench/occupancy.py                    # theoretical occupancy from the ptxas report in logs/03_build.log
 scripts/sanitize.sh                          # compute-sanitizer memcheck / racecheck / synccheck
 ```
@@ -129,8 +174,12 @@ bench/bench.py        latency, GB/s, % of peak, TFLOP/s, speedups for all kernel
 bench/profile_one.py  one launch of one kernel, for ncu / compute-sanitizer
 bench/roofline.py     roofline from ncu_metrics.csv (or bench.csv)
 bench/occupancy.py    theoretical occupancy per kernel from the compiler's register/shared-memory report
+bench/ncu_summary.py  one row per Nsight report: throughput %, occupancy, top stalls, bound
+bench/perf_model.py   roofline performance model (with machine_numbers, measure_for_model, ncu_bytes,
+                      perf_report, flush_probe)
 scripts/              run_all_gpu.sh (whole GPU pipeline + tarball), ncu_all.sh, sanitize.sh
-results/, logs/       RTX 4090 run: bench.csv, roofline, occupancy, and every step's log
+results/, logs/       RTX 4090 container run (bench.csv, occupancy, logs/) and VM run (Nsight, perf model,
+                      cold vs warm, logs/vm_nsight_run/)
 GPU_RUNBOOK.md        machine setup, running the pipeline, copying results back, ERR_NVGPUCTRPERM
 ```
 
