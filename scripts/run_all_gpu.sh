@@ -6,6 +6,9 @@
 #   scripts/run_all_gpu.sh env ncu_probe   # only the named steps (in the order given)
 #
 # Steps: env ncu_probe build pytest sanitize bench ncu roofline pack
+# Opt-in steps (run only when named): softmax_rowlen ncu_softmax_rowlen
+#   scripts/run_all_gpu.sh env build softmax_rowlen pack                     # timing only, works in a container
+#   scripts/run_all_gpu.sh env ncu_probe build softmax_rowlen ncu_softmax_rowlen pack   # plus Nsight bytes (VM)
 # Env vars: PYTHON (default python), MEASURED_GBPS (adds a "% of measured bandwidth" column to bench.csv),
 #           STEP_TIMEOUT (seconds per step, default 3600) so a hung step can't burn GPU hours.
 set -uo pipefail
@@ -85,6 +88,20 @@ step_ncu() {
 step_roofline() {
   # Uses results/ncu_metrics.csv when ncu ran, otherwise the model-based numbers in results/bench.csv.
   $PY bench/roofline.py
+}
+
+step_softmax_rowlen() {
+  # Online vs 3-pass softmax from 2K to 256K columns, warm and cold. Prediction: results/softmax_rowlen_prediction.md
+  $PY -m pytest -q tests/test_softmax.py
+  $PY bench/bench.py --softmax-rowlen
+  $PY bench/softmax_rowlen_plot.py
+}
+
+step_ncu_softmax_rowlen() {
+  if grep -q "NCU_PERMISSION_DENIED" logs/*ncu_probe.log 2>/dev/null; then
+    echo "skipped: ncu probe showed ERR_NVGPUCTRPERM"; return 3
+  fi
+  $PY bench/ncu_softmax_rowlen.py
 }
 
 step_pack() {

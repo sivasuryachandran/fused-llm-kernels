@@ -4,6 +4,7 @@
     python bench/bench.py --only attention --peak-gbps 300
     python bench/bench.py --cold                # every timing with a cold L2: writes results/bench_cold.csv
     python bench/bench.py --cold-vs-warm        # warm vs cold table: results/cold_vs_warm.{csv,md}
+    python bench/bench.py --softmax-rowlen      # online vs 3-pass softmax, 2K to 256K columns: results/softmax_rowlen.{csv,md}
 
 Byte counts are the minimum DRAM traffic each implementation needs (model-based). Cross-check them with
 Nsight Compute's dram__bytes (scripts/ncu_all.sh); for the PyTorch baselines count the kernels it actually
@@ -353,6 +354,81 @@ def cold_vs_warm(peak_gbps, out_csv, H=2048, tokens=(1024, 2048, 4096, 8192, 163
     print(f"wrote {out_csv} and {out_md}")
 
 
+# ---------------------------------------------------------------- softmax row-length sweep
+# Online softmax reads each row twice, the 3-pass version three times; both write it once. Up to 4,096 columns they
+# tied, because a 16 KB row is still cached when it is read again. This sweep finds the row length where that stops
+# being true. The prediction was written down and committed before this ran: results/softmax_rowlen_prediction.md.
+ROWLEN_COLS = (2048, 4096, 8192, 12288, 16384, 24576, 32768, 49152, 65536, 98304, 131072, 262144)
+
+
+def resident_rows():
+    """Rows (blocks) the GPU runs at once: SMs x blocks per SM. Both softmax kernels fit 6 x 256-thread blocks per
+    SM on an RTX 4090 (results/occupancy_theoretical.csv), limited by threads, so this is 128 x 6 = 768 there."""
+    p = torch.cuda.get_device_properties(0)
+    return p.multi_processor_count * (p.max_threads_per_multi_processor // 256)
+
+
+def softmax_rowlen(peak_gbps, copy_gbps, out_csv, cols_list=ROWLEN_COLS, target_bytes=512 << 20, reps=50):
+    """Online vs 3-pass softmax as rows get longer, total input held near 512 MB so it never fits in the 72 MB L2.
+
+    The row count is a whole multiple of the rows the GPU runs at once, so every size runs in full waves: a partly
+    filled last wave would slow long-row sizes for a reason that has nothing to do with caching.
+    """
+    slots = resident_rows()
+    rows_out = []
+    for cols in cols_list:
+        waves = max(1, round(target_bytes / (slots * cols * 4)))
+        rows = waves * slots
+        x = 3 * torch.randn(rows, cols, device="cuda")
+        ref = torch.softmax(x.double(), -1)
+        err_online, err_3pass = max_err(fk.softmax(x), ref), max_err(fk.softmax3(x), ref)
+        del ref
+        n = rows * cols * 4  # one copy of the input, in bytes
+        fns = {"online": lambda: fk.softmax(x), "3pass": lambda: fk.softmax3(x), "torch": lambda: torch.softmax(x, -1)}
+        t = {(k, m): time_ms(fn, warmup=5, reps=reps, flush=m) for k, fn in fns.items() for m in (None, "write")}
+        r = dict(cols=cols, rows=rows, row_kb=cols * 4 / 1024, input_mb=n / 1e6, waves=waves, resident_rows=slots)
+        for mode, m in (("warm", None), ("cold", "write")):
+            for k in fns:
+                r[f"{k}_{mode}_ms"] = t[k, m]
+            r[f"ratio_3pass_over_online_{mode}"] = t["3pass", m] / t["online", m]
+            # GB/s against the minimum traffic (read once + write once = 2n), the same convention as bench.csv.
+            # A kernel whose extra reads go to DRAM shows up here as a lower number, not as more bytes.
+            r[f"online_gbps_min_{mode}"] = gbps(2 * n, t["online", m])
+            r[f"3pass_gbps_min_{mode}"] = gbps(2 * n, t["3pass", m])
+        r["err_online"], r["err_3pass"] = err_online, err_3pass
+        if peak_gbps:
+            r["online_pct_peak_cold"] = 100 * r["online_gbps_min_cold"] / peak_gbps
+            r["3pass_pct_peak_cold"] = 100 * r["3pass_gbps_min_cold"] / peak_gbps
+        rows_out.append(r)
+        print(f"softmax cols {cols:7d} rows {rows:6d} ({waves} waves): warm online {t['online', None] * 1e3:8.1f} us "
+              f"3-pass {t['3pass', None] * 1e3:8.1f} us ratio {r['ratio_3pass_over_online_warm']:.3f} | cold ratio "
+              f"{r['ratio_3pass_over_online_cold']:.3f} | err {err_online:.1e}/{err_3pass:.1e}")
+        del x
+        torch.cuda.empty_cache()
+
+    os.makedirs(os.path.dirname(out_csv) or ".", exist_ok=True)
+    with open(out_csv, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows_out[0].keys()))
+        w.writeheader()
+        for r in rows_out:
+            w.writerow({k: (f"{v:.5g}" if isinstance(v, float) else v) for k, v in r.items()})
+    us = lambda ms: f"{ms * 1e3:,.1f}"
+    md = [f"GPU: {torch.cuda.get_device_name()} | torch {torch.__version__} | copy bandwidth this run {copy_gbps:.0f} GB/s"
+          f" | {slots} rows run at once | input held near {target_bytes >> 20} MiB per size",
+          "",
+          "| Columns | Row size | Rows | Online warm / cold (µs) | 3-pass warm / cold (µs) | PyTorch warm (µs) | "
+          "3-pass ÷ online, warm | 3-pass ÷ online, cold | Online GB/s cold (min bytes) |",
+          "| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
+    for r in rows_out:
+        md.append(f"| {r['cols']:,} | {r['row_kb']:g} KB | {r['rows']:,} | {us(r['online_warm_ms'])} / {us(r['online_cold_ms'])} | "
+                  f"{us(r['3pass_warm_ms'])} / {us(r['3pass_cold_ms'])} | {us(r['torch_warm_ms'])} | "
+                  f"{r['ratio_3pass_over_online_warm']:.3f} | {r['ratio_3pass_over_online_cold']:.3f} | "
+                  f"{r['online_gbps_min_cold']:.0f} |")
+    out_md = os.path.splitext(out_csv)[0] + ".md"
+    open(out_md, "w").write("\n".join(md) + "\n")
+    print(f"wrote {out_csv} and {out_md}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", choices=["rmsnorm", "softmax", "attention"])
@@ -366,6 +442,8 @@ def main():
                     help="flush L2 (256 MB write) before every timed run; default output becomes results/bench_cold.csv")
     ap.add_argument("--cold-vs-warm", action="store_true",
                     help="only the warm vs cold comparison: results/cold_vs_warm.csv and .md")
+    ap.add_argument("--softmax-rowlen", action="store_true",
+                    help="only the online vs 3-pass softmax row-length sweep: results/softmax_rowlen.csv and .md")
     args = ap.parse_args()
     global FLUSH_MODE
     if args.cold and args.out == "results/bench.csv":
@@ -382,12 +460,17 @@ def main():
     if peak_bw is None:
         print("unknown GPU: pass --peak-gbps to get % of peak")
 
-    if args.cold or args.cold_vs_warm:
+    if args.cold or args.cold_vs_warm or args.softmax_rowlen:
         ok, _ = flush_check()
         if not ok:
             raise SystemExit("stopping: the L2 flush didn't make a small kernel slower, so cold numbers would mean nothing")
     if args.cold_vs_warm:
         cold_vs_warm(peak_bw, "results/cold_vs_warm.csv")
+        return
+    if args.softmax_rowlen:
+        copy_gbps = measure_copy_gbps()
+        print(f"measured device-to-device copy bandwidth on this GPU: {copy_gbps:.0f} GB/s")
+        softmax_rowlen(peak_bw, copy_gbps, "results/softmax_rowlen.csv")
         return
     if args.cold:
         FLUSH_MODE = "write"
