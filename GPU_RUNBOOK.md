@@ -14,7 +14,8 @@ times). With setup, plan on well under 1 hour per machine. Every step has a time
 | Docker container (Vast.ai, RunPod, most "PyTorch templates") | Yes | **No**: `ERR_NVGPUCTRPERM`, and you can't fix it from inside |
 | Full VM or bare metal where you have `sudo` (Lambda Cloud, GCP/AWS VM with L4/A10G, SJSU lab machine) | Yes | Yes, with `sudo` or one driver setting (section 5) |
 
-The README's numbers came from a Vast.ai RTX 4090 *container*, so Nsight is still to do, on a VM.
+The README's main benchmark numbers came from a Vast.ai RTX 4090 *container*. Nsight Compute was done later on an
+RTX 4090 VM: see the README's "Nsight Compute: memory-bound or not" section and `logs/vm_nsight_run/`.
 
 ## 2. Set up the machine
 

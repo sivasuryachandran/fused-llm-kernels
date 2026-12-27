@@ -1,6 +1,6 @@
 # fused-llm-kernels
 
-Hand-written fp32 CUDA kernels for the memory-bound layers of LLM inference: **fused residual-add + RMSNorm**,
+fp32 CUDA kernels for the memory-bound layers of LLM inference: **fused residual-add + RMSNorm**,
 **one-pass online softmax**, and **tiled FlashAttention-style attention** that never stores the N×N score
 matrix. Each kernel is tested against float64 references and benchmarked against PyTorch eager, the unfused
 cuBLAS path, and a NumPy CPU reference. Shapes come from Qwen2.5-0.5B (hidden 896, 14 heads × 64) and
@@ -262,3 +262,10 @@ improvement from each version. It does not beat FlashAttention.
 
 fp32 only; head dim 32 or 64; self-attention (Nq = Nk) for causal; no backward pass; RMSNorm overflows if Σh²
 exceeds fp32 range (entries above ~1e18), the same as a naive fp32 implementation.
+
+Not yet measured:
+- **Which SDPA backend PyTorch picked** for the fp32 attention baseline. The kernel PyTorch actually launched was
+  not recorded.
+- **Run-to-run spread.** Every timing in `results/` is a median; the min, max and spread were not saved.
+- **Nsight at 4K tokens.** The DRAM byte check covers 16,384 × 2,048 only, so the 4K-token fusion result has no
+  byte-level evidence yet.
