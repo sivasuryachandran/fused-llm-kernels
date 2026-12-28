@@ -1,0 +1,3 @@
+===== g20: Online softmax with one expf per element vs the original online kernel and 3-pass.
+wrote results/softmax_expcount.csv
+===== g20: PASS

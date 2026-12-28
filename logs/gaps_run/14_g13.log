@@ -1,0 +1,3 @@
+===== g13: v2 with expf vs v2 with __expf: time and accuracy.
+wrote results/attn_fastexp.csv
+===== g13: PASS

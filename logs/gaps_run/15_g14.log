@@ -1,0 +1,4 @@
+===== g14: Where one huge entry, and a row of huge entries, break RMSNorm. Documents the limit; does not fix it.
+wrote results/rmsnorm_overflow.csv
+wrote results/rmsnorm_overflow.md
+===== g14: PASS

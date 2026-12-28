@@ -1,0 +1,17 @@
+/root/fused-llm-kernels/bench/gaps.py:213: UserWarning: Memory efficient kernel not used because: (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:776.)
+  out = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+/root/fused-llm-kernels/bench/gaps.py:213: UserWarning: Memory Efficient attention has been runtime disabled. (Triggered internally at /pytorch/aten/src/ATen/native/transformers/sdp_utils_cpp.h:551.)
+  out = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+/root/fused-llm-kernels/bench/gaps.py:213: UserWarning: Flash attention kernel not used because: (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:778.)
+  out = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+/root/fused-llm-kernels/bench/gaps.py:213: UserWarning: All fused kernels requires query, key and value to be 4 dimensional, but got Query dim: 3, Key dim: 3, Value dim: 3 instead. (Triggered internally at /pytorch/aten/src/ATen/native/transformers/sdp_utils_cpp.h:310.)
+  out = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+/root/fused-llm-kernels/bench/gaps.py:213: UserWarning: CuDNN attention kernel not used because: (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:780.)
+  out = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+/root/fused-llm-kernels/bench/gaps.py:213: UserWarning: CuDNN attention has been runtime disabled. (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:528.)
+  out = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+/root/fused-llm-kernels/bench/gaps.py:213: UserWarning: Flash attention has been runtime disabled. (Triggered internally at /pytorch/aten/src/ATen/native/transformers/sdp_utils_cpp.h:539.)
+  out = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+===== g2: Which kernel(s) F.scaled_dot_product_attention really launches for fp32 at the benchmark's shapes.
+wrote results/sdpa_backend.md
+===== g2: PASS

@@ -1,0 +1,5 @@
+N,achieved_occupancy_pct,theoretical_occupancy_pct,eligible_warps_per_scheduler,issued_per_cycle_per_scheduler,issue_slot_busy_pct,grid_blocks,waves_per_sm,sm_throughput_pct,mem_throughput_pct,ncu_time_us
+128,4.72,16.67,0.13,0.13,13.21,64,0.12,3.21,9.01,83.264
+512,8.7,16.67,0.15,0.15,14.87,256,0.5,11.15,12.38,291.36
+2048,13.49,16.67,0.33,0.29,29.07,1024,2,26.11,26.11,1828.86
+4096,14.2,16.67,0.37,0.32,31.99,2048,4,34.4,34.4,5524.45

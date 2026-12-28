@@ -1,0 +1,3 @@
+===== g9: Attention v2's % of fp32 peak at the SM clock actually measured while it ran, plus a summary of the clock
+wrote results/attn_peak_at_clock.md
+===== g9: PASS

@@ -1,0 +1,18 @@
+wrote results/softmax_rowlen.png
+===== g1: Long-row softmax: online vs 3-pass, 2K-256K columns, warm and cold. Prediction committed earlier in
+flush check, add_rmsnorm 1024x2048: warm 23.6 us | cold (write flush) 43.0 us | cold (read flush) 22.6 us
+flush check: PASS (write flush 1.83x warm; read flush 0.96x warm, cross-check only)
+softmax cols    2048 rows  65280 (85 waves): warm online   1146.9 us 3-pass   1148.0 us ratio 1.001 | cold ratio 1.001 | err 3.4e-07/3.4e-07
+softmax cols    4096 rows  33024 (43 waves): warm online   1173.5 us 3-pass   1166.4 us ratio 0.994 | cold ratio 0.999 | err 3.4e-07/3.4e-07
+softmax cols    8192 rows  16128 (21 waves): warm online   1260.5 us 3-pass   1257.0 us ratio 0.997 | cold ratio 1.000 | err 3.5e-07/3.5e-07
+softmax cols   12288 rows  10752 (14 waves): warm online   1506.8 us 3-pass   1555.5 us ratio 1.032 | cold ratio 1.036 | err 5.7e-07/5.7e-07
+softmax cols   16384 rows   8448 (11 waves): warm online   1742.8 us 3-pass   1830.9 us ratio 1.051 | cold ratio 1.059 | err 5.9e-07/5.9e-07
+softmax cols   24576 rows   5376 (7 waves): warm online   1757.6 us 3-pass   2078.1 us ratio 1.182 | cold ratio 1.181 | err 4.6e-07/4.6e-07
+softmax cols   32768 rows   3840 (5 waves): warm online   1665.0 us 3-pass   2104.3 us ratio 1.264 | cold ratio 1.264 | err 5.2e-07/5.2e-07
+softmax cols   49152 rows   3072 (4 waves): warm online   2046.0 us 3-pass   2642.9 us ratio 1.292 | cold ratio 1.289 | err 3.4e-07/3.4e-07
+softmax cols   65536 rows   2304 (3 waves): warm online   2025.5 us 3-pass   2654.3 us ratio 1.310 | cold ratio 1.312 | err 8.9e-07/9.4e-07
+softmax cols   98304 rows   1536 (2 waves): warm online   2090.9 us 3-pass   2703.3 us ratio 1.293 | cold ratio 1.296 | err 1.3e-06/1.3e-06
+softmax cols  131072 rows    768 (1 waves): warm online   1447.9 us 3-pass   1786.4 us ratio 1.234 | cold ratio 1.293 | err 4.1e-07/4.1e-07
+softmax cols  262144 rows    768 (1 waves): warm online   2770.9 us 3-pass   3594.3 us ratio 1.297 | cold ratio 1.296 | err 1.2e-06/1.1e-06
+wrote results/softmax_rowlen.csv and results/softmax_rowlen.md
+===== g1: FAIL

@@ -1,0 +1,3 @@
+===== g10: Attention accuracy at N = 4,096 (and 1,024 / 2,048 for the trend), float64 reference one head at a time.
+wrote results/attn_n4096_error.md
+===== g10: PASS

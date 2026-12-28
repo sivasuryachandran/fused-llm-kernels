@@ -1,0 +1,3 @@
+===== g5: How many kernels PyTorch's unfused add + RMSNorm launches on the installed version.
+wrote results/torch_kernel_count.md
+===== g5: PASS

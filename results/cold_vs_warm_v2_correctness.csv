@@ -1,0 +1,41 @@
+kernel,size,impl,err,bound,correct
+add_rmsnorm,1024x2048,ours_fused,2.01635e-07,1e-05,True
+add_rmsnorm,1024x2048,torch_unfused,1.94948e-07,1e-05,True
+softmax,1024x2048,ours_online,1.39052e-07,1e-06,True
+softmax,1024x2048,torch_softmax,1.88542e-07,1e-06,True
+add_rmsnorm,2048x2048,ours_fused,2.67041e-07,1e-05,True
+add_rmsnorm,2048x2048,torch_unfused,2.31943e-07,1e-05,True
+softmax,2048x2048,ours_online,2.80652e-07,1e-06,True
+softmax,2048x2048,torch_softmax,2.29378e-07,1e-06,True
+add_rmsnorm,4096x2048,ours_fused,2.25365e-07,1e-05,True
+add_rmsnorm,4096x2048,torch_unfused,2.25365e-07,1e-05,True
+softmax,4096x2048,ours_online,2.37397e-07,1e-06,True
+softmax,4096x2048,torch_softmax,2.53342e-07,1e-06,True
+add_rmsnorm,8192x2048,ours_fused,2.24685e-07,1e-05,True
+add_rmsnorm,8192x2048,torch_unfused,2.24602e-07,1e-05,True
+softmax,8192x2048,ours_online,2.09735e-07,1e-06,True
+softmax,8192x2048,torch_softmax,2.35166e-07,1e-06,True
+add_rmsnorm,16384x2048,ours_fused,2.48646e-07,1e-05,True
+add_rmsnorm,16384x2048,torch_unfused,2.55856e-07,1e-05,True
+softmax,16384x2048,ours_online,3.18579e-07,1e-06,True
+softmax,16384x2048,torch_softmax,2.86618e-07,1e-06,True
+attention,qwen2.5-0.5b N128,ours_v2,1.00515e-06,2e-05,True
+attention,qwen2.5-0.5b N128,torch_sdpa,1.07879e-06,2e-05,True
+attention,qwen2.5-0.5b N512,ours_v2,1.15732e-06,2e-05,True
+attention,qwen2.5-0.5b N512,torch_sdpa,1.03812e-06,2e-05,True
+attention,qwen2.5-0.5b N1024,ours_v2,9.92155e-07,2e-05,True
+attention,qwen2.5-0.5b N1024,torch_sdpa,7.91655e-07,2e-05,True
+attention,qwen2.5-0.5b N2048,ours_v2,8.43324e-07,2e-05,True
+attention,qwen2.5-0.5b N2048,torch_sdpa,8.865e-07,2e-05,True
+attention,qwen2.5-0.5b N4096,ours_v2,8.83146e-07,0.0001,True
+attention,qwen2.5-0.5b N4096,torch_sdpa,8.17535e-07,0.0001,True
+attention,tinyllama-1.1b N128,ours_v2,1.00515e-06,2e-05,True
+attention,tinyllama-1.1b N128,torch_sdpa,1.07879e-06,2e-05,True
+attention,tinyllama-1.1b N512,ours_v2,9.92155e-07,2e-05,True
+attention,tinyllama-1.1b N512,torch_sdpa,1.00842e-06,2e-05,True
+attention,tinyllama-1.1b N1024,ours_v2,9.45622e-07,2e-05,True
+attention,tinyllama-1.1b N1024,torch_sdpa,1.1108e-06,2e-05,True
+attention,tinyllama-1.1b N2048,ours_v2,1.51561e-06,2e-05,True
+attention,tinyllama-1.1b N2048,torch_sdpa,1.48673e-06,2e-05,True
+attention,tinyllama-1.1b N4096,ours_v2,2.00161e-06,0.0001,True
+attention,tinyllama-1.1b N4096,torch_sdpa,1.19307e-06,0.0001,True

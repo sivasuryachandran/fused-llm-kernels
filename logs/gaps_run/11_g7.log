@@ -1,0 +1,4 @@
+===== g7: Why warm PyTorch add+RMSNorm at 1K tokens timed slower than cold (104.5 vs 61.4 µs in the old run).
+wrote results/warm_anomaly.csv
+wrote results/warm_anomaly.md
+===== g7: PASS

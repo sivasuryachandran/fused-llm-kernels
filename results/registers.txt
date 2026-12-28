@@ -1,0 +1,27 @@
+# ptxas -v per kernel instantiation (sm_89)
+# nvcc: Build cuda_12.4.r12.4/compiler.34097967_0
+# torch 2.6.0+cu124, torch CUDA 12.4, GPU NVIDIA GeForce RTX 4090
+# source log: logs/gaps_run/01_build.log
+
+kernel                                                        regs  smem_B  spill_B blocks/SM theor_occ%  limiter
+void flash_attn_fwd_v2<32, 64>                                 224   16384        0         4       16.7  registers
+void flash_attn_fwd_v2<32, 16>                                 128    4096        0         8       33.3  registers
+void flash_attn_fwd_v1<32, 32>                                 103    8192        0         9       37.5  registers
+void flash_attn_fwd_v2_fastexp<32, 32>                         152    8192        0         6       25.0  registers
+void flash_attn_fwd_v2<64, 64>                                 245   32768        0         3       12.5  shared memory
+void flash_attn_fwd_v2<64, 16>                                 188    8192        0         5       20.8  registers
+void flash_attn_fwd_v1<64, 32>                                 158   16384        0         5       20.8  shared memory
+void flash_attn_fwd_v2_fastexp<64, 32>                         237   16384        0         4       16.7  registers
+void flash_attn_fwd_v3<32, 32>                                 152   16640        0         5       20.8  shared memory
+void flash_attn_fwd_v2<32, 32>                                 154    8192        0         6       25.0  registers
+void flash_attn_fwd_v1<32, 64>                                  94   16384        0         5       20.8  shared memory
+void flash_attn_fwd_v3<64, 32>                                 239   33024        0         3       12.5  shared memory
+void flash_attn_fwd_v2<64, 32>                                 239   16384        0         4       16.7  registers
+void flash_attn_fwd_v1<64, 64>                                 158   32768        0         3       12.5  shared memory
+void rmsnorm_scalar_kernel<256, true>                           26     128        0         6      100.0  threads
+void rmsnorm_vec4_kernel<256, true>                             40     128        0         6      100.0  registers
+void rmsnorm_scalar_kernel<256, false>                          39     128        0         6      100.0  registers
+void rmsnorm_vec4_kernel<256, false>                            40     128        0         6      100.0  registers
+void online_softmax_1exp_kernel<256>                            24     256        0         6      100.0  threads
+void softmax3_kernel<256>                                       38     256        0         6      100.0  registers
+void online_softmax_kernel<256>                                 24     256        0         6      100.0  threads

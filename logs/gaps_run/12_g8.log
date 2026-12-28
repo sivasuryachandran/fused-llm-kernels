@@ -1,0 +1,4 @@
+===== g8: Attention v2 vs the unfused cuBLAS path at small N, plus where the unfused path spends its time.
+wrote results/attn_small_n.csv
+wrote results/attn_small_n_breakdown.csv
+===== g8: PASS

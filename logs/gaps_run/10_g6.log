@@ -1,0 +1,26 @@
+===== g6: The cold-vs-warm table again, on the installed PyTorch version. The old file is kept as it was.
+flush check, add_rmsnorm 1024x2048: warm 24.5 us | cold (write flush) 43.0 us | cold (read flush) 23.6 us
+flush check: PASS (write flush 1.76x warm; read flush 0.96x warm, cross-check only)
+add_rmsnorm 1024x2048                            warm 0.0236/0.0926 ms cold 0.0430/0.0635 ms  speedup 3.93 -> 1.48 (read flush 2.10)  780 GB/s cold
+add_rmsnorm 2048x2048                            warm 0.0276/0.1055 ms cold 0.0798/0.1055 ms  speedup 3.81 -> 1.32 (read flush 1.95)  841 GB/s cold
+add_rmsnorm 4096x2048                            warm 0.1515/0.2017 ms cold 0.1495/0.1966 ms  speedup 1.33 -> 1.32 (read flush 1.73)  898 GB/s cold
+add_rmsnorm 8192x2048                            warm 0.2969/0.6728 ms cold 0.2908/0.6636 ms  speedup 2.27 -> 2.28 (read flush 2.59)  923 GB/s cold
+add_rmsnorm 16384x2048                           warm 0.5806/1.4274 ms cold 0.5775/1.4182 ms  speedup 2.46 -> 2.46 (read flush 2.62)  930 GB/s cold
+softmax     1024x2048                            warm 0.0225/0.0236 ms cold 0.0246/0.0236 ms  speedup 1.05 -> 0.96 (read flush 1.31)  683 GB/s cold
+softmax     2048x2048                            warm 0.0235/0.0339 ms cold 0.0420/0.0420 ms  speedup 1.44 -> 1.00 (read flush 1.32)  799 GB/s cold
+softmax     4096x2048                            warm 0.0317/0.0573 ms cold 0.0778/0.0809 ms  speedup 1.81 -> 1.04 (read flush 1.39)  862 GB/s cold
+softmax     8192x2048                            warm 0.1516/0.1516 ms cold 0.1485/0.1546 ms  speedup 1.00 -> 1.04 (read flush 1.28)  904 GB/s cold
+softmax     16384x2048                           warm 0.2948/0.2927 ms cold 0.2918/0.3000 ms  speedup 0.99 -> 1.03 (read flush 1.12)  920 GB/s cold
+attention   qwen2.5-0.5b BH14 N128 D64 causal    warm 0.0655/0.2268 ms cold 0.0778/0.0543 ms  speedup 3.46 -> 0.70 (read flush 0.65)  24 GB/s cold
+attention   qwen2.5-0.5b BH14 N512 D64 causal    warm 0.2128/0.2406 ms cold 0.2796/0.1372 ms  speedup 1.13 -> 0.49 (read flush 0.45)  26 GB/s cold
+attention   qwen2.5-0.5b BH14 N1024 D64 causal   warm 0.4035/0.6943 ms cold 0.5243/0.6124 ms  speedup 1.72 -> 1.17 (read flush 1.16)  28 GB/s cold
+attention   qwen2.5-0.5b BH14 N2048 D64 causal   warm 0.8223/2.6045 ms cold 1.0383/2.5560 ms  speedup 3.17 -> 2.46 (read flush 2.46)  28 GB/s cold
+attention   qwen2.5-0.5b BH14 N4096 D64 causal   warm 2.4960/11.0914 ms cold 3.0909/11.0909 ms  speedup 4.44 -> 3.59 (read flush 3.60)  19 GB/s cold
+attention   tinyllama-1.1b BH32 N128 D64 causal  warm 0.0655/0.2294 ms cold 0.0828/0.0594 ms  speedup 3.50 -> 0.72 (read flush 0.69)  51 GB/s cold
+attention   tinyllama-1.1b BH32 N512 D64 causal  warm 0.2202/0.3594 ms cold 0.2918/0.2815 ms  speedup 1.63 -> 0.96 (read flush 0.77)  57 GB/s cold
+attention   tinyllama-1.1b BH32 N1024 D64 causal warm 0.4453/1.4991 ms cold 0.5581/1.4428 ms  speedup 3.37 -> 2.59 (read flush 2.59)  60 GB/s cold
+attention   tinyllama-1.1b BH32 N2048 D64 causal warm 1.4316/5.8532 ms cold 1.8007/5.8399 ms  speedup 4.09 -> 3.24 (read flush 3.26)  37 GB/s cold
+attention   tinyllama-1.1b BH32 N4096 D64 causal warm 5.3786/24.8130 ms cold 5.3780/24.8360 ms  speedup 4.61 -> 4.62 (read flush 4.63)  25 GB/s cold
+wrote results/cold_vs_warm_v2.csv and results/cold_vs_warm_v2.md
+wrote results/cold_vs_warm_v2_correctness.csv
+===== g6: PASS

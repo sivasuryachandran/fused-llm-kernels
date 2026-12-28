@@ -1,0 +1,9 @@
+gpu=NVIDIA GeForce RTX 4090
+peak_gbps=1008
+measured_gbps_used=None
+copy_gbps_this_run=935.4
+l2=warm
+peak_fp32_tflops=82.6
+torch=2.6.0+cu124
+cuda=12.4
+driver=580.95.05

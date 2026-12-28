@@ -1,0 +1,4 @@
+===== g12: Registers, shared memory and spills per kernel instantiation, from the -Xptxas -v build output.
+wrote results/registers.txt
+wrote results/occupancy_theoretical_v2.csv
+===== g12: PASS

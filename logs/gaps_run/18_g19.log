@@ -1,0 +1,3 @@
+===== g19: Nsight on attention v2 at N = 128, 512, 2,048, 4,096: occupancy, eligible warps, issue rate, grid size.
+wrote results/ncu_attn_by_n.csv
+===== g19: PASS

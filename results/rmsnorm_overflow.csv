@@ -1,0 +1,225 @@
+case,impl,magnitude,state,err
+one huge entry,rmsnorm,1e+15,correct,2.90579e-08
+one huge entry,add_rmsnorm (residual = 0),1e+15,correct,2.90579e-08
+one huge entry,rmsnorm,1.25893e+15,correct,3.46621e-08
+one huge entry,add_rmsnorm (residual = 0),1.25893e+15,correct,3.46621e-08
+one huge entry,rmsnorm,1.58489e+15,correct,2.90579e-08
+one huge entry,add_rmsnorm (residual = 0),1.58489e+15,correct,2.90579e-08
+one huge entry,rmsnorm,1.99526e+15,correct,3.46621e-08
+one huge entry,add_rmsnorm (residual = 0),1.99526e+15,correct,3.46621e-08
+one huge entry,rmsnorm,2.51189e+15,correct,2.90579e-08
+one huge entry,add_rmsnorm (residual = 0),2.51189e+15,correct,2.90579e-08
+one huge entry,rmsnorm,3.16228e+15,correct,2.90579e-08
+one huge entry,add_rmsnorm (residual = 0),3.16228e+15,correct,2.90579e-08
+one huge entry,rmsnorm,3.98107e+15,correct,2.90579e-08
+one huge entry,add_rmsnorm (residual = 0),3.98107e+15,correct,2.90579e-08
+one huge entry,rmsnorm,5.01187e+15,correct,2.90579e-08
+one huge entry,add_rmsnorm (residual = 0),5.01187e+15,correct,2.90579e-08
+one huge entry,rmsnorm,6.30957e+15,correct,9.83822e-08
+one huge entry,add_rmsnorm (residual = 0),6.30957e+15,correct,9.83822e-08
+one huge entry,rmsnorm,7.94328e+15,correct,2.90579e-08
+one huge entry,add_rmsnorm (residual = 0),7.94328e+15,correct,2.90579e-08
+one huge entry,rmsnorm,1e+16,correct,2.90579e-08
+one huge entry,add_rmsnorm (residual = 0),1e+16,correct,2.90579e-08
+one huge entry,rmsnorm,1.25893e+16,correct,3.46621e-08
+one huge entry,add_rmsnorm (residual = 0),1.25893e+16,correct,3.46621e-08
+one huge entry,rmsnorm,1.58489e+16,correct,3.46621e-08
+one huge entry,add_rmsnorm (residual = 0),1.58489e+16,correct,3.46621e-08
+one huge entry,rmsnorm,1.99526e+16,correct,3.46621e-08
+one huge entry,add_rmsnorm (residual = 0),1.99526e+16,correct,3.46621e-08
+one huge entry,rmsnorm,2.51189e+16,correct,2.90579e-08
+one huge entry,add_rmsnorm (residual = 0),2.51189e+16,correct,2.90579e-08
+one huge entry,rmsnorm,3.16228e+16,correct,2.90579e-08
+one huge entry,add_rmsnorm (residual = 0),3.16228e+16,correct,2.90579e-08
+one huge entry,rmsnorm,3.98107e+16,correct,2.90579e-08
+one huge entry,add_rmsnorm (residual = 0),3.98107e+16,correct,2.90579e-08
+one huge entry,rmsnorm,5.01187e+16,correct,3.46621e-08
+one huge entry,add_rmsnorm (residual = 0),5.01187e+16,correct,3.46621e-08
+one huge entry,rmsnorm,6.30957e+16,correct,3.46621e-08
+one huge entry,add_rmsnorm (residual = 0),6.30957e+16,correct,3.46621e-08
+one huge entry,rmsnorm,7.94328e+16,correct,3.46621e-08
+one huge entry,add_rmsnorm (residual = 0),7.94328e+16,correct,3.46621e-08
+one huge entry,rmsnorm,1e+17,correct,2.90579e-08
+one huge entry,add_rmsnorm (residual = 0),1e+17,correct,2.90579e-08
+one huge entry,rmsnorm,1.25893e+17,correct,3.46621e-08
+one huge entry,add_rmsnorm (residual = 0),1.25893e+17,correct,3.46621e-08
+one huge entry,rmsnorm,1.58489e+17,correct,3.46621e-08
+one huge entry,add_rmsnorm (residual = 0),1.58489e+17,correct,3.46621e-08
+one huge entry,rmsnorm,1.99526e+17,correct,3.46621e-08
+one huge entry,add_rmsnorm (residual = 0),1.99526e+17,correct,3.46621e-08
+one huge entry,rmsnorm,2.51189e+17,correct,2.90579e-08
+one huge entry,add_rmsnorm (residual = 0),2.51189e+17,correct,2.90579e-08
+one huge entry,rmsnorm,3.16228e+17,correct,3.46621e-08
+one huge entry,add_rmsnorm (residual = 0),3.16228e+17,correct,3.46621e-08
+one huge entry,rmsnorm,3.98107e+17,correct,3.46621e-08
+one huge entry,add_rmsnorm (residual = 0),3.98107e+17,correct,3.46621e-08
+one huge entry,rmsnorm,5.01187e+17,correct,3.46621e-08
+one huge entry,add_rmsnorm (residual = 0),5.01187e+17,correct,3.46621e-08
+one huge entry,rmsnorm,6.30957e+17,correct,3.46621e-08
+one huge entry,add_rmsnorm (residual = 0),6.30957e+17,correct,3.46621e-08
+one huge entry,rmsnorm,7.94328e+17,correct,2.90579e-08
+one huge entry,add_rmsnorm (residual = 0),7.94328e+17,correct,2.90579e-08
+one huge entry,rmsnorm,1e+18,correct,2.90579e-08
+one huge entry,add_rmsnorm (residual = 0),1e+18,correct,2.90579e-08
+one huge entry,rmsnorm,1.25893e+18,correct,3.46621e-08
+one huge entry,add_rmsnorm (residual = 0),1.25893e+18,correct,3.46621e-08
+one huge entry,rmsnorm,1.58489e+18,correct,3.46621e-08
+one huge entry,add_rmsnorm (residual = 0),1.58489e+18,correct,3.46621e-08
+one huge entry,rmsnorm,1.99526e+18,correct,2.90579e-08
+one huge entry,add_rmsnorm (residual = 0),1.99526e+18,correct,2.90579e-08
+one huge entry,rmsnorm,2.51189e+18,correct,9.83822e-08
+one huge entry,add_rmsnorm (residual = 0),2.51189e+18,correct,9.83822e-08
+one huge entry,rmsnorm,3.16228e+18,correct,3.46621e-08
+one huge entry,add_rmsnorm (residual = 0),3.16228e+18,correct,3.46621e-08
+one huge entry,rmsnorm,3.98107e+18,correct,3.46621e-08
+one huge entry,add_rmsnorm (residual = 0),3.98107e+18,correct,3.46621e-08
+one huge entry,rmsnorm,5.01187e+18,correct,3.46621e-08
+one huge entry,add_rmsnorm (residual = 0),5.01187e+18,correct,3.46621e-08
+one huge entry,rmsnorm,6.30957e+18,correct,2.90579e-08
+one huge entry,add_rmsnorm (residual = 0),6.30957e+18,correct,2.90579e-08
+one huge entry,rmsnorm,7.94328e+18,correct,2.90579e-08
+one huge entry,add_rmsnorm (residual = 0),7.94328e+18,correct,2.90579e-08
+one huge entry,rmsnorm,1e+19,correct,9.27779e-08
+one huge entry,add_rmsnorm (residual = 0),1e+19,correct,9.27779e-08
+one huge entry,rmsnorm,1.25893e+19,correct,9.83822e-08
+one huge entry,add_rmsnorm (residual = 0),1.25893e+19,correct,9.83822e-08
+one huge entry,rmsnorm,1.58489e+19,correct,9.83822e-08
+one huge entry,add_rmsnorm (residual = 0),1.58489e+19,correct,9.83822e-08
+one huge entry,rmsnorm,1.99526e+19,all zeros,1
+one huge entry,add_rmsnorm (residual = 0),1.99526e+19,all zeros,1
+one huge entry,rmsnorm,2.51189e+19,all zeros,1
+one huge entry,add_rmsnorm (residual = 0),2.51189e+19,all zeros,1
+one huge entry,rmsnorm,3.16228e+19,all zeros,1
+one huge entry,add_rmsnorm (residual = 0),3.16228e+19,all zeros,1
+one huge entry,rmsnorm,3.98107e+19,all zeros,1
+one huge entry,add_rmsnorm (residual = 0),3.98107e+19,all zeros,1
+one huge entry,rmsnorm,5.01187e+19,all zeros,1
+one huge entry,add_rmsnorm (residual = 0),5.01187e+19,all zeros,1
+one huge entry,rmsnorm,6.30957e+19,all zeros,1
+one huge entry,add_rmsnorm (residual = 0),6.30957e+19,all zeros,1
+one huge entry,rmsnorm,7.94328e+19,all zeros,1
+one huge entry,add_rmsnorm (residual = 0),7.94328e+19,all zeros,1
+one huge entry,rmsnorm,1e+20,all zeros,1
+one huge entry,add_rmsnorm (residual = 0),1e+20,all zeros,1
+one huge entry,rmsnorm,1.25893e+20,all zeros,1
+one huge entry,add_rmsnorm (residual = 0),1.25893e+20,all zeros,1
+one huge entry,rmsnorm,1.58489e+20,all zeros,1
+one huge entry,add_rmsnorm (residual = 0),1.58489e+20,all zeros,1
+one huge entry,rmsnorm,1.99526e+20,all zeros,1
+one huge entry,add_rmsnorm (residual = 0),1.99526e+20,all zeros,1
+one huge entry,rmsnorm,2.51189e+20,all zeros,1
+one huge entry,add_rmsnorm (residual = 0),2.51189e+20,all zeros,1
+one huge entry,rmsnorm,3.16228e+20,all zeros,1
+one huge entry,add_rmsnorm (residual = 0),3.16228e+20,all zeros,1
+every entry huge,rmsnorm,1e+15,correct,0
+every entry huge,add_rmsnorm (residual = 0),1e+15,correct,0
+every entry huge,rmsnorm,1.25893e+15,correct,5.96046e-08
+every entry huge,add_rmsnorm (residual = 0),1.25893e+15,correct,5.96046e-08
+every entry huge,rmsnorm,1.58489e+15,correct,5.96046e-08
+every entry huge,add_rmsnorm (residual = 0),1.58489e+15,correct,5.96046e-08
+every entry huge,rmsnorm,1.99526e+15,correct,0
+every entry huge,add_rmsnorm (residual = 0),1.99526e+15,correct,0
+every entry huge,rmsnorm,2.51189e+15,correct,0
+every entry huge,add_rmsnorm (residual = 0),2.51189e+15,correct,0
+every entry huge,rmsnorm,3.16228e+15,correct,0
+every entry huge,add_rmsnorm (residual = 0),3.16228e+15,correct,0
+every entry huge,rmsnorm,3.98107e+15,correct,0
+every entry huge,add_rmsnorm (residual = 0),3.98107e+15,correct,0
+every entry huge,rmsnorm,5.01187e+15,correct,0
+every entry huge,add_rmsnorm (residual = 0),5.01187e+15,correct,0
+every entry huge,rmsnorm,6.30957e+15,correct,5.96046e-08
+every entry huge,add_rmsnorm (residual = 0),6.30957e+15,correct,5.96046e-08
+every entry huge,rmsnorm,7.94328e+15,correct,0
+every entry huge,add_rmsnorm (residual = 0),7.94328e+15,correct,0
+every entry huge,rmsnorm,1e+16,correct,0
+every entry huge,add_rmsnorm (residual = 0),1e+16,correct,0
+every entry huge,rmsnorm,1.25893e+16,correct,5.96046e-08
+every entry huge,add_rmsnorm (residual = 0),1.25893e+16,correct,5.96046e-08
+every entry huge,rmsnorm,1.58489e+16,correct,0
+every entry huge,add_rmsnorm (residual = 0),1.58489e+16,correct,0
+every entry huge,rmsnorm,1.99526e+16,correct,5.96046e-08
+every entry huge,add_rmsnorm (residual = 0),1.99526e+16,correct,5.96046e-08
+every entry huge,rmsnorm,2.51189e+16,correct,0
+every entry huge,add_rmsnorm (residual = 0),2.51189e+16,correct,0
+every entry huge,rmsnorm,3.16228e+16,correct,1.11022e-16
+every entry huge,add_rmsnorm (residual = 0),3.16228e+16,correct,1.11022e-16
+every entry huge,rmsnorm,3.98107e+16,correct,5.96046e-08
+every entry huge,add_rmsnorm (residual = 0),3.98107e+16,correct,5.96046e-08
+every entry huge,rmsnorm,5.01187e+16,correct,0
+every entry huge,add_rmsnorm (residual = 0),5.01187e+16,correct,0
+every entry huge,rmsnorm,6.30957e+16,correct,0
+every entry huge,add_rmsnorm (residual = 0),6.30957e+16,correct,0
+every entry huge,rmsnorm,7.94328e+16,correct,0
+every entry huge,add_rmsnorm (residual = 0),7.94328e+16,correct,0
+every entry huge,rmsnorm,1e+17,correct,0
+every entry huge,add_rmsnorm (residual = 0),1e+17,correct,0
+every entry huge,rmsnorm,1.25893e+17,correct,0
+every entry huge,add_rmsnorm (residual = 0),1.25893e+17,correct,0
+every entry huge,rmsnorm,1.58489e+17,correct,0
+every entry huge,add_rmsnorm (residual = 0),1.58489e+17,correct,0
+every entry huge,rmsnorm,1.99526e+17,correct,1.11022e-16
+every entry huge,add_rmsnorm (residual = 0),1.99526e+17,correct,1.11022e-16
+every entry huge,rmsnorm,2.51189e+17,correct,0
+every entry huge,add_rmsnorm (residual = 0),2.51189e+17,correct,0
+every entry huge,rmsnorm,3.16228e+17,correct,0
+every entry huge,add_rmsnorm (residual = 0),3.16228e+17,correct,0
+every entry huge,rmsnorm,3.98107e+17,correct,0
+every entry huge,add_rmsnorm (residual = 0),3.98107e+17,correct,0
+every entry huge,rmsnorm,5.01187e+17,correct,0
+every entry huge,add_rmsnorm (residual = 0),5.01187e+17,correct,0
+every entry huge,rmsnorm,6.30957e+17,all zeros,1
+every entry huge,add_rmsnorm (residual = 0),6.30957e+17,all zeros,1
+every entry huge,rmsnorm,7.94328e+17,all zeros,1
+every entry huge,add_rmsnorm (residual = 0),7.94328e+17,all zeros,1
+every entry huge,rmsnorm,1e+18,all zeros,1
+every entry huge,add_rmsnorm (residual = 0),1e+18,all zeros,1
+every entry huge,rmsnorm,1.25893e+18,all zeros,1
+every entry huge,add_rmsnorm (residual = 0),1.25893e+18,all zeros,1
+every entry huge,rmsnorm,1.58489e+18,all zeros,1
+every entry huge,add_rmsnorm (residual = 0),1.58489e+18,all zeros,1
+every entry huge,rmsnorm,1.99526e+18,all zeros,1
+every entry huge,add_rmsnorm (residual = 0),1.99526e+18,all zeros,1
+every entry huge,rmsnorm,2.51189e+18,all zeros,1
+every entry huge,add_rmsnorm (residual = 0),2.51189e+18,all zeros,1
+every entry huge,rmsnorm,3.16228e+18,all zeros,1
+every entry huge,add_rmsnorm (residual = 0),3.16228e+18,all zeros,1
+every entry huge,rmsnorm,3.98107e+18,all zeros,1
+every entry huge,add_rmsnorm (residual = 0),3.98107e+18,all zeros,1
+every entry huge,rmsnorm,5.01187e+18,all zeros,1
+every entry huge,add_rmsnorm (residual = 0),5.01187e+18,all zeros,1
+every entry huge,rmsnorm,6.30957e+18,all zeros,1
+every entry huge,add_rmsnorm (residual = 0),6.30957e+18,all zeros,1
+every entry huge,rmsnorm,7.94328e+18,all zeros,1
+every entry huge,add_rmsnorm (residual = 0),7.94328e+18,all zeros,1
+every entry huge,rmsnorm,1e+19,all zeros,1
+every entry huge,add_rmsnorm (residual = 0),1e+19,all zeros,1
+every entry huge,rmsnorm,1.25893e+19,all zeros,1
+every entry huge,add_rmsnorm (residual = 0),1.25893e+19,all zeros,1
+every entry huge,rmsnorm,1.58489e+19,all zeros,1
+every entry huge,add_rmsnorm (residual = 0),1.58489e+19,all zeros,1
+every entry huge,rmsnorm,1.99526e+19,all zeros,1
+every entry huge,add_rmsnorm (residual = 0),1.99526e+19,all zeros,1
+every entry huge,rmsnorm,2.51189e+19,all zeros,1
+every entry huge,add_rmsnorm (residual = 0),2.51189e+19,all zeros,1
+every entry huge,rmsnorm,3.16228e+19,all zeros,1
+every entry huge,add_rmsnorm (residual = 0),3.16228e+19,all zeros,1
+every entry huge,rmsnorm,3.98107e+19,all zeros,1
+every entry huge,add_rmsnorm (residual = 0),3.98107e+19,all zeros,1
+every entry huge,rmsnorm,5.01187e+19,all zeros,1
+every entry huge,add_rmsnorm (residual = 0),5.01187e+19,all zeros,1
+every entry huge,rmsnorm,6.30957e+19,all zeros,1
+every entry huge,add_rmsnorm (residual = 0),6.30957e+19,all zeros,1
+every entry huge,rmsnorm,7.94328e+19,all zeros,1
+every entry huge,add_rmsnorm (residual = 0),7.94328e+19,all zeros,1
+every entry huge,rmsnorm,1e+20,all zeros,1
+every entry huge,add_rmsnorm (residual = 0),1e+20,all zeros,1
+every entry huge,rmsnorm,1.25893e+20,all zeros,1
+every entry huge,add_rmsnorm (residual = 0),1.25893e+20,all zeros,1
+every entry huge,rmsnorm,1.58489e+20,all zeros,1
+every entry huge,add_rmsnorm (residual = 0),1.58489e+20,all zeros,1
+every entry huge,rmsnorm,1.99526e+20,all zeros,1
+every entry huge,add_rmsnorm (residual = 0),1.99526e+20,all zeros,1
+every entry huge,rmsnorm,2.51189e+20,all zeros,1
+every entry huge,add_rmsnorm (residual = 0),2.51189e+20,all zeros,1
+every entry huge,rmsnorm,3.16228e+20,all zeros,1
+every entry huge,add_rmsnorm (residual = 0),3.16228e+20,all zeros,1
