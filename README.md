@@ -54,7 +54,8 @@ roof, which Nsight attributes to latency and low occupancy.
 **Fusion pays off only when the intermediate leaves the cache.** At 16,384 × 2,048, fused add + RMSNorm is
 1.24× faster than eager (the byte model predicted up to 1.5×). At 4,096 × 2,048 it is 0.97×, a tie: eager's
 intermediate `x + r` is only 32 MB, fits in the 4090's 72 MB L2, and is re-read from cache, so fusing saves no
-DRAM traffic. At one token (decode) fusion is 1.9× faster for a different reason: the time is launch overhead,
+DRAM traffic. Nsight confirmed this in the follow-up (`results/f1_ncu_no_flush.md`): starting cold, PyTorch's 7
+kernels read 67.5 MB from DRAM at 4K tokens, exactly x and r once, the same as the fused kernel. At one token (decode) fusion is 1.9× faster for a different reason: the time is launch overhead,
 and fused is one launch instead of two.
 
 **Online softmax ties the 3-pass version.** At every DRAM-sized shape both run at ~90% of peak in the same time.
@@ -62,7 +63,10 @@ A row of 2,048–4,096 floats is 8–16 KB, so the 3-pass kernel's extra reads o
 The one-read advantage only matters when a row is too big to stay cached, and the follow-up sweep measured
 where that starts (`results/softmax_rowlen.md`): online pulls ahead at about 12K columns and levels off at
 1.29–1.31× from 49K columns, just under the 4/3 limit of 3 vs 4 row-sized memory transfers. On those long rows
-PyTorch's softmax beats both of ours up to 131K columns; ours wins only at 262K. At mid-size shapes that fit in L2
+PyTorch's softmax beats both of ours up to 131K columns; ours wins only at 262K. Nsight shows why
+(`results/f4_ncu_softmax_rowlen.csv`): past ~16K columns our kernels read the row from DRAM twice (online) or
+three times (3-pass), at 87–93% of peak bandwidth, while PyTorch's re-reads still hit L2 and it reads the row
+once. At mid-size shapes that fit in L2
 (16,384 × 512) both of ours are slower than PyTorch (0.47–0.60×): with 512 columns, a 256-thread block per row
 gives each thread two elements, and the block-wide reductions dominate. PyTorch switches to a different kernel
 for short rows; ours doesn't.
@@ -76,7 +80,8 @@ Coalescing the Q loads and O stores (v3) made it 11% slower than v2. Q and O are
 tiny share of the traffic, while v3's extra 16.6 KB of shared memory drops resident blocks per SM from 4 to 3
 (theoretical occupancy 16.7% → 12.5%). Nsight confirms the occupancy drop: achieved occupancy 13.5% for v2 and
 10.9% for v3, and v3 takes 12% longer under the profiler. So `fk.attention` uses v2. At N ≥ 2,048 every version is 2.9–4.7× faster than the unfused cuBLAS path (v2: 3.5–4.7×), and v2 runs
-at 0.72× of SDPA. All three hold 64-float q and o arrays in registers (166–217 registers per thread in this build, 158–239 with CUDA 12.4), which caps
+at 0.72× of SDPA. On PyTorch 2.6 with 4-D inputs, SDPA's fused fp32 kernel (CUTLASS memory-efficient
+attention) is 1.3–2.6× faster than v2 at every N (`results/f2_sdpa_4d.md`). All three hold 64-float q and o arrays in registers (166–217 registers per thread in this build, 158–239 with CUDA 12.4), which caps
 occupancy at 12.5–16.7%. That is the main limit of the one-thread-per-row design.
 
 **Accuracy.** Every kernel's max error vs float64 is ≤ 1.5e-6, inside every test tolerance (softmax by 3×, attention by 13×).
@@ -273,9 +278,10 @@ improvement from each version. It does not beat FlashAttention.
 fp32 only; head dim 32 or 64; self-attention (Nq = Nk) for causal; no backward pass. RMSNorm overflows once Σh²
 exceeds the fp32 range, the same as a naive fp32 implementation: measured at about 6e17 when every entry of a
 896-wide row is that large, and about 1.8e19 for a single large entry (`results/rmsnorm_overflow.md`). Past that
-the output row is all zeros, not inf or NaN, so the failure is silent. On rows of 98K columns or more, softmax
-error reaches 1.1–1.3e-6, just over the 1e-6 bound used for shorter rows (float32 rounding in the long sum; see
-`results/gap_findings.md`, G1).
+the output row is all zeros, not inf or NaN, so the failure is silent. On very long rows our softmax
+error reaches 1.1–1.4e-6 (98K–262K columns), over the 1e-6 bound used for shorter rows. That is float32
+rounding in our per-thread sums; PyTorch's GPU softmax stays under 4e-7 on the same rows, so it is avoidable
+(`results/gap_findings.md`, G1 and F3).
 
 Measured in the follow-up run (`results/gap_findings.md`, PyTorch 2.6 VM):
 - **Run-to-run spread:** three full benchmark runs agree within 4.8% at every shape, and within 1.3% above
@@ -287,10 +293,13 @@ Measured in the follow-up run (`results/gap_findings.md`, PyTorch 2.6 VM):
 - **Warm PyTorch times at small shapes include CPU launch gaps:** at 1K tokens PyTorch's 7 kernels take 29 µs of
   GPU time inside a 108 µs warm measurement (`results/warm_anomaly.md`).
 
-Still open (scripts and predictions committed: `bench/followup2.py`, `results/followup2_predictions.md`; the GPU
-VM went offline before they ran):
-- SDPA with 4-D inputs on PyTorch 2.6, i.e. the fused-kernel comparison.
-- Nsight at 4K tokens without the profiler's per-kernel cache flush. The run with the flush
-  (`results/ncu_bytes_4k.csv`) cannot show L2 reuse between PyTorch's kernels, so the "fusion ties at 4K because
-  the intermediate stays in L2" explanation above is still untested.
-- PyTorch's own fp32 softmax error on rows of 98K+ columns, and Nsight on long softmax rows.
+Measured in the second follow-up (`bench/followup2.py`, predictions in `results/followup2_predictions.md`):
+- **SDPA with 4-D inputs** runs one fused CUTLASS kernel and is 1.3–2.6× faster than v2. `bench.py` still passes
+  3-D tensors, which on PyTorch 2.6 makes SDPA fall back to its MATH path.
+- **Nsight at 4K tokens without the profiler's per-kernel cache flush:** PyTorch's unfused path reads 67.5 MB
+  from DRAM, the same as the fused kernel.
+- **Long softmax rows:** our kernels read the row 2× (online) or 3× (3-pass) from DRAM past ~16K columns;
+  PyTorch reads it once up to 65K. PyTorch's fp32 error there is 2–6× lower than ours.
+
+The full list of predictions vs measurements, including every one that was wrong, is in
+`results/gap_findings.md`.

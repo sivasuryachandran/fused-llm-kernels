@@ -1,0 +1,5 @@
+op,size,ncu_cache_control,n_kernels,dram_read_MB,dram_write_MB,l2_read_requests_MB,time_us,per_kernel_dram_read_MB,kernel_names
+torch_unfused,4096x2048,none,7,67.5,82.2,203.1,179.7,67.1 | 0.2 | 0.1 | 0.0 | 0.0 | 0.1 | 0.0,"void at::native::vectorized_elementwise_ | void at::native::vectorized_elementwise_ | void at::native::reduce_kernel<(int)512, | void at::native::vectorized_elementwise_ | void at::native::vectorized_elementwise_ | void at::native::elementwise_kernel<(int | void at::native::elementwise_kernel<(int"
+torch_unfused,4096x2048,all,7,201.5,9.8,203.4,236.8,67.1 | 33.6 | 33.6 | 0.0 | 0.0 | 33.6 | 33.6,"void at::native::vectorized_elementwise_ | void at::native::vectorized_elementwise_ | void at::native::reduce_kernel<(int)512, | void at::native::vectorized_elementwise_ | void at::native::vectorized_elementwise_ | void at::native::elementwise_kernel<(int | void at::native::elementwise_kernel<(int"
+ours_fused,4096x2048,none,1,67.1,58.6,76.6,137.6,67.1,void <unnamed>::rmsnorm_vec4_kernel<(int
+ours_fused,4096x2048,all,1,67.1,21.3,76.5,96.5,67.1,void <unnamed>::rmsnorm_vec4_kernel<(int

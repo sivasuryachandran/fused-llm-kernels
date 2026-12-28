@@ -13,7 +13,7 @@ comparable with the README's main table (PyTorch 2.14).
 0 errors across 52 tool × kernel runs (memcheck, racecheck, synccheck, initcheck), and every item passed its
 accuracy check except G1 at its two longest row lengths (below).
 
-**Scorecard:** of 60 predictions (one per table row below), **38 held, 20 missed** (4 of them narrowly) and
+**Scorecard (G1–G21):** of 60 predictions (one per table row in that part), **38 held, 20 missed** (4 of them narrowly) and
 **2 could not be tested as designed** (G2's backend refusals and G4's L2-reuse hypothesis). Findings that change
 a README claim are marked **claim changes**.
 
@@ -40,14 +40,13 @@ Results: `results/softmax_rowlen.md` / `.csv` / `.png`. 512 MiB of input at ever
 (3–4%), is 18% faster at 24K and levels off at 1.29–1.31× from 49K columns up, just under the 4/3 ceiling.
 
 **Accuracy gate: failed at 98,304 and 262,144 columns.** Both kernels measured the same error there,
-1.1–1.3e-6 max abs against float64, over the 1e-6 bound used everywhere else. Evidence that this is float32
-rounding in a long sum, not a kernel bug:
-- The NumPy port of the same algorithm (`tests/numpy_port.py`, run on the Mac) gives 1.04e-6 on 1,536 rows ×
-  98,304 columns, also over the bound. Its row-sum error grows with row length: 1.4e-7 at 4K columns, 1.0e-6 at
-  262K.
-- The relative error on the larger probabilities is about 1.5e-6, roughly 25 float32 rounding units.
-- PyTorch's float32 softmax on the CPU, same kind of input, is 10–60× worse (1.2–1.8e-5).
-- PyTorch's float32 softmax on the GPU at these sizes was not measured in this run (F3 below).
+1.1–1.3e-6 max abs against float64, over the 1e-6 bound used everywhere else. It is not an indexing or race bug:
+the NumPy port of the same algorithm (`tests/numpy_port.py`) reproduces it (1.04e-6 on 1,536 rows × 98,304
+columns), and its row-sum error grows steadily with row length (1.4e-7 at 4K columns, 1.0e-6 at 262K). It is
+float32 rounding in **our** long sum, and F3 below shows it is avoidable: PyTorch's GPU softmax stays at
+2.3–3.8e-7 on the same row lengths, 2–6× more accurate than ours. Each of our 256 threads adds up N/256 terms
+one after another before the block reduction; a sum ordered to keep partial sums small (pairwise, or more
+partials per row) would lose less. That is a guess about PyTorch's kernel, not measured.
 
 The bound was not loosened. The timings at those two sizes stand; the accuracy result is reported as a fail.
 
@@ -55,8 +54,7 @@ The bound was not loosened. The timings at those two sizes stand; the accuracy r
 (24K columns: 1,129 µs vs 1,758 µs for online). Counted as one read + one write, PyTorch runs at 932–939 GB/s up
 to 32K columns, the copy bandwidth of this GPU (938 GB/s): it reads each row from DRAM only once. Its bandwidth
 then falls (869 GB/s at 49K, 474 GB/s at 262K), and ours wins only at 262K columns (2,771 vs 3,395 µs).
-**A guess, tested in F4:** PyTorch keeps the row on-chip between its passes while the row fits, so our online
-kernel's second DRAM read is the gap.
+F4 below measured why: PyTorch reads each row from DRAM once up to 65K columns, our online kernel twice.
 
 ## G2 — SDPA backend for fp32
 
@@ -75,7 +73,7 @@ but got Query dim: 3". `bench.py` passes 3-D `[BH, N, D]` tensors, and on PyTorc
 comparison against SDPA (`cold_vs_warm.csv`, `cold_vs_warm_v2.csv`: our v2 "3.2–4.6× faster than SDPA" at
 N ≥ 2,048) is a comparison against that fallback, not against a fused kernel. The README's main table (PyTorch
 2.14, SDPA 0.977 ms at N = 2,048, faster than our v2) clearly ran a fused backend; which one is still unknown.
-F2 below reruns SDPA with 4-D inputs.
+F2 below reruns SDPA with 4-D inputs: the fused kernel is 1.3–2.6× faster than our v2.
 
 ## G3 — Run-to-run spread
 
@@ -110,7 +108,7 @@ Results: `results/ncu_bytes_4k.csv`.
 - **Why this doesn't test the hypothesis:** `bench/ncu_bytes.py` runs Nsight with its default
   `--cache-control all`, which **flushes L2 before every profiled kernel**. So no kernel can ever reuse what the
   previous one left in L2, and the measurement cannot show the effect it was meant to look for. That was a flaw
-  in how I designed G4. F1 below reruns it without the flush.
+  in how I designed G4. F1 below reruns it without the flush: PyTorch then reads only 67.5 MB from DRAM.
 
 ## G5 — Kernels launched by PyTorch's unfused add + RMSNorm
 
@@ -338,3 +336,112 @@ Bc = 64. The per-tile rescaling
 itself does not help, and at N = 4,096 it hurts: **v1 at Bc = 32 is the fastest attention kernel measured here**
 (4.75 ms vs v2's 5.37 ms). Registers fit this: v1<64,32> uses 158 registers (20.8% theoretical occupancy),
 v2<64,32> uses 239 (16.7%).
+
+---
+
+# Second follow-up (F1–F4): the four questions G1–G21 left open
+
+Predictions: `results/followup2_predictions.md` (commit 9e9678a, before the run). Script: `bench/followup2.py`.
+Ran on a second RTX 4090 VM (same driver 580.95.05, CUDA 12.4, PyTorch 2.6, Nsight 2024.1.1), with Ubuntu's
+automatic upgrades switched off first: on the first VM they replaced the NVIDIA driver mid-run. All 466 tests
+passed on this VM too. Logs: `logs/followup2/`.
+
+**Scorecard:** 16 predictions, **11 held, 5 missed.**
+
+## F1 — G4 again, without Nsight's per-kernel cache flush
+
+Results: `results/f1_ncu_no_flush.md` / `.csv`. Whole op, profiled once, starting cold (256 MB write flush in the
+same process just before it).
+
+| Op, 4,096 × 2,048 | Nsight cache control | DRAM read (MB) | DRAM write (MB) | Kernel time sum (µs) |
+| --- | --- | ---: | ---: | ---: |
+| PyTorch unfused (7 kernels) | none (L2 kept between kernels) | **67.5** | 82.2 | 179.7 |
+| PyTorch unfused (7 kernels) | all (flush before every kernel, as in G4) | 201.5 | 9.8 | 236.8 |
+| Ours, fused | none | 67.1 | 58.6 | 137.6 |
+| Ours, fused | all | 67.1 | 21.3 | 96.5 |
+
+| Prediction | Measured | Verdict |
+| --- | --- | --- |
+| PyTorch unfused reads 100–170 MB from DRAM: at least one re-read of h hits L2 | 67.5 MB: x and r once, and **every** re-read hits L2 (the first kernel reads 67.1 MB, the other six 0.0–0.2 MB each) | **Missed** (L2 reuse was even larger than predicted) |
+| Fused reads 67 MB ± 5% | 67.1 MB, with and without the flush | **Held** |
+
+**This settles the 4K-token result.** PyTorch's intermediate `h` (33.5 MB) and the other temporaries stay in the
+72 MB L2, so its 7 kernels read DRAM only once, as the fused kernel does. Fusing removes no DRAM reads at this
+size, which is why the speedup there is 1.32× cold (and 0.97× in the README's PyTorch 2.14 run), not the 2.46×
+seen at 16K tokens. The README's explanation ("the intermediate fits in L2 and is re-read from cache") is now
+measured, not inferred. The remaining 1.3× under Nsight (179.7 vs 137.6 µs) is the extra L2 traffic and the 7
+launches.
+
+## F2 — SDPA with 4-D inputs
+
+Results: `results/f2_sdpa_4d.md` / `.csv`. Same data as `bench.py`, viewed as `[1, BH, N, D]`.
+
+| TinyLlama, BH 32, causal | N 128 | 512 | 1,024 | 2,048 | 4,096 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| SDPA, 4-D (ms): `fmha_cutlassF_f32` (memory-efficient backend), 1 kernel | 0.030 | 0.116 | 0.310 | 0.966 | 3.376 |
+| SDPA, 3-D (ms): MATH fallback | 0.117 | 0.296 | 1.470 | 5.906 | 25.123 |
+| Our v2 (ms) | 0.059 | 0.208 | 0.415 | 1.369 | 5.205 |
+| v2 ÷ SDPA 4-D | 1.96 | 1.79 | 1.34 | 1.42 | 1.54 |
+
+| Prediction | Measured | Verdict |
+| --- | --- | --- |
+| Flash refuses fp32 | Refuses: "Expected query, key and value to all be of dtype: {Half, BFloat16}" | **Held** |
+| cuDNN refuses fp32 | Refuses, same reason | **Held** |
+| The efficient backend accepts fp32 and runs one CUTLASS kernel | `fmha_cutlassF_f32_aligned_64x64_rf_sm80`, 1 kernel, max error 1.8e-6 | **Held** |
+| With 4-D input the default choice is the efficient backend | Yes, at every shape, no warnings | **Held** |
+| TinyLlama N 2,048: 0.8–1.3 ms, faster than v2 | 0.966 ms; v2 1.369 ms | **Held** |
+| N 4,096: faster than v2 by 1.2–1.6× | 1.54× | **Held** |
+| The PyTorch 2.6 "faster than SDPA" results were against the MATH fallback | Yes: with 3-D input SDPA launches 15 kernels (MATH), 3.4–4.8× slower than v2 at N ≥ 2,048 | **Held** |
+
+**Claim changes.** Against PyTorch's fused fp32 attention, our v2 is **1.3–2.6× slower at every N** on this
+setup (PyTorch 2.6), in line with the README's PyTorch 2.14 table (0.72× of SDPA). The PyTorch 2.6
+"3–4.6× faster than SDPA" numbers in `cold_vs_warm*.csv` measure the fallback, and should not be quoted as
+"faster than SDPA". `bench.py` still passes 3-D tensors; on PyTorch 2.14 a fused backend ran anyway (0.977 ms).
+
+## F3 — PyTorch's own fp32 error on long softmax rows
+
+Results: `results/f3_softmax_longrow_error.csv`. Same row counts as G1, inputs 3 × randn, seed 0.
+
+| Columns | 32,768 | 65,536 | 98,304 | 262,144 |
+| --- | ---: | ---: | ---: | ---: |
+| Ours, online / 3-pass (max abs err) | 7.0e-7 / 7.0e-7 | 6.1e-7 / 6.1e-7 | 7.4e-7 / 7.6e-7 | **1.36e-6** / 1.36e-6 |
+| PyTorch fp32 on the GPU | 2.3e-7 | 2.6e-7 | 3.8e-7 | 2.3e-7 |
+| Ours ÷ PyTorch | 3.1× | 2.4× | 2.0× | 5.9× |
+
+| Prediction | Measured | Verdict |
+| --- | --- | --- |
+| PyTorch's GPU softmax is also above 1e-6 at 98K columns and up | 3.8e-7 and 2.3e-7: well under | **Missed** |
+| Ours within 3× of PyTorch at every length | 2.0–2.4× at 65K/98K; 3.1× at 32K, 5.9× at 262K | **Missed** at 2 of 4 |
+
+**This corrects G1's explanation.** The error is float32 rounding in our kernels' summation, not an unavoidable
+limit of float32: PyTorch's kernel keeps it under 4e-7. With this seed, ours stays under 1e-6 at 98K columns
+(7.4e-7; G1's unseeded inputs gave 1.3e-6) but not at 262K (1.36e-6). The bound stays at 1e-6, and the README's
+Limitations says our softmax exceeds it on very long rows.
+
+## F4 — Why our softmax slows down on long rows and PyTorch doesn't
+
+Results: `results/f4_ncu_softmax_rowlen.csv`. Copies of the input read from DRAM (Nsight's DRAM read bytes ÷
+input size), one launch each, cold.
+
+| Columns | 4K | 16K | 32K | 65K | 262K |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Ours, online | 1.00 | 1.69 | 2.00 | 2.00 | 2.00 |
+| Ours, 3-pass | 1.00 | 1.67 | 2.85 | 3.00 | 3.00 |
+| PyTorch | 1.00 | 1.00 | 1.00 | 1.09 | 2.98 |
+| Ours, online: DRAM throughput % of peak | 93.0 | 86.7 | 91.0 | 89.4 | 86.9 |
+| PyTorch: L2 hit rate % / achieved occupancy % | 50 / 65 | 63 / 59 | 75 / 61 | 73 / 60 | 26 / 65 |
+
+| Prediction | Measured | Verdict |
+| --- | --- | --- |
+| Ours read about 1 copy at 4K, rising toward 2 (online) and 3 (3-pass) by 32K | 1.00 at 4K; online 2.00 at 32K; 3-pass 2.85 at 32K, 3.00 from 65K | **Held** |
+| PyTorch reads about 1 copy wherever it is faster than our online kernel | 1.00–1.09 from 4K to 65K columns | **Held** |
+| Hypothesis: PyTorch keeps the row on-chip (shared memory or registers) between passes | Only at 4K columns (`cunn_SoftMaxForwardSmem`). From 16K up it runs `cunn_SoftMaxForward`, whose re-reads come from L2 (63–75% hit rate) | **Missed** (the mechanism is L2, not on-chip) |
+| Our online kernel's DRAM throughput is below 70% at 16K columns and up | 86.7–91.0% | **Missed** |
+| The extra copy explains a slowdown of about 1.5× vs short rows | Online 1,140 µs at 4K vs 1,649 µs at 32K: 1.45× | **Held** |
+
+**What this shows.** Our kernels are not slow on long rows; they are at the memory limit, reading the row twice
+(online) or three times (3-pass). PyTorch reads it once because its re-reads hit L2. A guess, not measured: our
+kernels keep 768 rows in flight (128 SMs × 6 blocks of 256 threads), so the rows being re-read don't fit in L2
+past about 12K columns, and PyTorch runs fewer, larger blocks (61% achieved occupancy), which keeps fewer rows in
+flight. At 262K columns PyTorch also reads 3 copies and ours wins. Running fewer rows in flight would test this
+for our kernels; it was not tried (no new kernel code in this project).
