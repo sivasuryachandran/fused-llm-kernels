@@ -1,8 +1,10 @@
 # Follow-up measurements G1–G21: predictions vs measurements
 
-The predictions are in `results/gap_predictions.md` (commit b86b113) and `results/softmax_rowlen_prediction.md`
-(commit 61979e7), both committed before any of this ran. They are not edited. This file puts each prediction next
+The predictions are in `results/gap_predictions.md` (commit 5466247) and `results/softmax_rowlen_prediction.md`
+(commit 7019858), both committed before any of this ran. They are not edited. This file puts each prediction next
 to what was measured, and says plainly where a prediction was wrong.
+
+**Commit hashes.** On 2026-12-27 the repository history was rewritten to change only the commit email to a GitHub noreply address (file contents, messages and dates unchanged), so every commit hash changed. Hashes in this file are the new ones. `results/gap_predictions.md` is left unedited, so it still quotes the old hashes: 4defc07 is now b4a72c3, and 61979e7 is now 7019858.
 
 **Where it ran:** RTX 4090 (128 SMs, 72 MB L2) in a rented Ubuntu 22.04 VM with root access, driver 580.95.05,
 CUDA 12.4, PyTorch 2.6.0, Nsight Compute 2024.1.1. All steps and logs: `logs/gaps_run/` (`summary.txt` lists
@@ -341,7 +343,7 @@ v2<64,32> uses 239 (16.7%).
 
 # Second follow-up (F1–F4): the four questions G1–G21 left open
 
-Predictions: `results/followup2_predictions.md` (commit 9e9678a, before the run). Script: `bench/followup2.py`.
+Predictions: `results/followup2_predictions.md` (commit de2661b, before the run). Script: `bench/followup2.py`.
 Ran on a second RTX 4090 VM (same driver 580.95.05, CUDA 12.4, PyTorch 2.6, Nsight 2024.1.1), with Ubuntu's
 automatic upgrades switched off first: on the first VM they replaced the NVIDIA driver mid-run. All 466 tests
 passed on this VM too. Logs: `logs/followup2/`.

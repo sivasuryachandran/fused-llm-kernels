@@ -6,7 +6,7 @@
   of 20), empty-kernel launch 18.46 µs (CUDA events around one launch, median of 1,000; an event pair with no
   kernel between already costs 8.2 µs on this VM). Peak: RTX 4090 spec fp32, 82.6 TFLOP/s, for every row; no
   modelled kernel uses tensor cores.
-- Predictions committed in `4defc07` before any benchmark ran; not changed afterwards.
+- Predictions committed in `b4a72c3` before any benchmark ran; not changed afterwards.
 
 ## Nsight byte check (one size per kernel, cold caches)
 
