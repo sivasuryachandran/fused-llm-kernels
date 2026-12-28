@@ -3,7 +3,8 @@ import torch  # noqa: F401  (loads libtorch before the extension)
 
 from . import _C
 
-__all__ = ["rmsnorm", "add_rmsnorm", "softmax", "softmax3", "attention", "attention_version"]
+__all__ = ["rmsnorm", "add_rmsnorm", "softmax", "softmax3", "attention", "attention_version",
+           "softmax_1exp", "attention_variant"]
 
 
 def rmsnorm(x, w, eps=1e-6):
@@ -34,3 +35,16 @@ def attention(q, k, v, causal=False):
 def attention_version(q, k, v, causal, version):
     """Same as attention() with an explicit kernel version: 1, 2 or 3."""
     return _C.attention_version(q, k, v, causal, version)
+
+
+# ---- Experiment-only variants (bench/gaps.py). The functions above are the library; these exist to measure things.
+
+
+def softmax_1exp(x):
+    """Online softmax that calls expf once per element when the running max doesn't change (G20)."""
+    return _C.softmax_1exp(x)
+
+
+def attention_variant(q, k, v, causal, version, Bc, fastexp=False):
+    """Attention v1 (Bc 32/64) or v2 (Bc 16/32/64) at an explicit tile size; fastexp=True is v2 with __expf (Bc 32)."""
+    return _C.attention_variant(q, k, v, causal, version, Bc, fastexp)

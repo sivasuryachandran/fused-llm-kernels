@@ -127,3 +127,23 @@ The NVIDIA driver restricts GPU performance counters to admin users by default. 
 
 Rerun `scripts/run_all_gpu.sh ncu_probe` until it passes. The `ncu` step refuses to run while the latest probe
 log says permission was denied.
+
+## 6. Follow-up measurements (G1–G21)
+
+The predictions are committed first, in `results/gap_predictions.md`. After setup (sections 2–3, on a VM so
+Nsight works), one command runs everything and can be left alone:
+
+```bash
+scripts/run_gaps.sh                 # build, all tests, sanitizer (4 tools), then G1..G21, then a tarball
+scripts/run_gaps.sh g13 g20         # only some items
+```
+
+- **Logs:** each step logs to `logs/gaps_run/NN_<step>.log`.
+- **Clock log:** SM/memory clock, temperature and power are sampled every 0.5 s into `logs/gaps_run/clocks.csv`.
+- **Summary:** printed at the end and saved to `logs/gaps_run/summary.txt`, with PASS / FAIL / SKIP per step.
+- **Correctness failures:** an item fails if any timed result misses its float64 bound.
+- **Skipped items:** anything that couldn't run (for example Nsight without counter access) is listed in
+  `logs/gaps_run/SKIPPED.md` with the reason.
+
+Expected GPU time: well under 1 hour. The slow parts are the build (more template instantiations), the sanitizer
+(4 tools × 13 cases) and G3 (the main benchmark 3 times).

@@ -97,6 +97,37 @@ online_softmax_kernel(const float* __restrict__ x, float* __restrict__ y, int co
     for (int i = threadIdx.x; i < cols; i += BLOCK) yr[i] = expf(xr[i] - acc.m) * inv;
 }
 
+// Experiment-only variant (G20): online softmax with one exponential per element in the common case.
+// Identical to online_softmax_kernel except for the update inside pass 1. The original always computes
+//     acc.s = acc.s * expf(acc.m - m) + expf(v - m)      two expf calls per element
+// but when v is not a new max, m == acc.m and the first expf is exp(0) = 1: wasted work.
+// Here the two cases are split:
+//     v >  acc.m  (new max, rare after the first few elements): s = s * exp(old m - v) + exp(v - v) = s * exp(old m - v) + 1
+//     v <= acc.m  (the common case):                            s = s + exp(v - m)
+// Each branch calls expf once. The math is the same; the result can differ from the original by rounding only.
+// First element: acc.m = -inf, so v > acc.m and s = 0 * exp(-inf) + 1 = 0 * 0 + 1 = 1, as it should be.
+// A NaN input fails "v > acc.m", goes to the else branch and makes s NaN, the same as the original.
+template <int BLOCK>
+__global__ void __launch_bounds__(BLOCK)
+online_softmax_1exp_kernel(const float* __restrict__ x, float* __restrict__ y, int cols) {
+    const float* xr = x + (size_t)blockIdx.x * cols;
+    float* yr = y + (size_t)blockIdx.x * cols;
+    MS acc{-INFINITY, 0.f};
+    for (int i = threadIdx.x; i < cols; i += BLOCK) {
+        const float v = xr[i];
+        if (v == -INFINITY) continue;  // masked entries contribute 0 (same as the original)
+        if (v > acc.m) {               // new max: rescale the old sum to the new max, then add exp(0) = 1
+            acc.s = acc.s * expf(acc.m - v) + 1.f;
+            acc.m = v;
+        } else {                       // not a new max: no rescale needed
+            acc.s += expf(v - acc.m);
+        }
+    }
+    acc = blockReduceMS(acc);  // unchanged from the original from here on
+    const float inv = 1.f / acc.s;
+    for (int i = threadIdx.x; i < cols; i += BLOCK) yr[i] = expf(xr[i] - acc.m) * inv;
+}
+
 // The classic version, for comparison: one pass for the max, one for the sum, one to write.
 // Same thread mapping and reductions, but the row is read three times.
 template <int BLOCK>
@@ -137,3 +168,19 @@ torch::Tensor softmax_impl(torch::Tensor x, bool online) {
 
 torch::Tensor softmax_forward(torch::Tensor x) { return softmax_impl(x, true); }
 torch::Tensor softmax3_forward(torch::Tensor x) { return softmax_impl(x, false); }
+
+// Experiment-only entry point for online_softmax_1exp_kernel (G20). Same checks and launch shape as softmax_impl.
+torch::Tensor softmax_1exp_forward(torch::Tensor x) {
+    CHECK_INPUT(x);
+    TORCH_CHECK(x.dim() >= 1 && x.size(-1) > 0, "x must have a non-empty last dim");
+    const c10::cuda::CUDAGuard guard(x.device());
+    auto y = torch::empty_like(x);
+    const int cols = (int)x.size(-1);
+    const int64_t rows = x.numel() / cols;
+    if (rows == 0) return y;
+    TORCH_CHECK(rows <= INT32_MAX, "too many rows");
+    auto stream = at::cuda::getCurrentCUDAStream();
+    online_softmax_1exp_kernel<kBlock><<<(unsigned)rows, kBlock, 0, stream>>>(x.data_ptr<float>(), y.data_ptr<float>(), cols);
+    CUDA_CHECK(cudaGetLastError());
+    return y;
+}

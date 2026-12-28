@@ -89,3 +89,25 @@ def test_rejects_bad_input(fk):
         fk.rmsnorm(torch.randn(4, 8, device="cuda").half(), torch.ones(8, device="cuda").half())
     with pytest.raises(RuntimeError):
         fk.rmsnorm(torch.randn(4, 8, device="cuda"), torch.ones(7, device="cuda"))
+
+
+# ---- G14: where does one huge entry break RMSNorm? Documents the limit; does not fix it.
+# One entry of magnitude a makes sum(h^2) about a^2, which overflows fp32 (max ~3.4e38) once a > ~1.84e19.
+# Then rsqrtf(inf) = 0 and every output becomes 0: silently wrong, not inf or NaN.
+@pytest.mark.parametrize("mag", [1e15, 1e16, 1e17, 1e18, 1e19])
+def test_huge_entry_still_correct(fk, mag):
+    x = torch.randn(4, 896, device="cuda")
+    x[:, 3] = mag
+    w = torch.ones(896, device="cuda")
+    y = fk.rmsnorm(x, w, 1e-6)
+    ref, _ = rmsnorm_ref(x, w, 1e-6)
+    assert torch.isfinite(y).all()
+    assert max_err_scaled(y, ref) < RTOL
+
+
+@pytest.mark.parametrize("mag", [2e19, 1e20])
+def test_huge_entry_past_the_limit_gives_zeros(fk, mag):
+    x = torch.randn(4, 896, device="cuda")
+    x[:, 3] = mag
+    y = fk.rmsnorm(x, torch.ones(896, device="cuda"), 1e-6)
+    assert torch.isfinite(y).all() and (y == 0).all(), "documented limit moved: update README Limitations"

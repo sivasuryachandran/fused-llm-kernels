@@ -206,6 +206,112 @@ flash_attn_fwd_v3(const float* __restrict__ Q, const float* __restrict__ K, cons
 }
 
 // ---------------------------------------------------------------------------------------------
+// Experiment-only variant (G13): v2 with the fast hardware exponential.
+// Identical to tile_update / flash_attn_fwd_v2 above except for ONE thing: expf(...) is replaced by __expf(...).
+//   expf    accurate to ~1-2 ulp over the whole float range, implemented as a short instruction sequence
+//   __expf  a hardware approximation (ex2.approx on the special-function unit after scaling by log2(e)):
+//           fewer instructions, but its error grows with the size of the argument
+// This answers "how much of the time is the exponential, and what does the fast one cost in accuracy?".
+// setup.py's global flags are untouched (no --use_fast_math), so only this variant uses the fast exp.
+// The default attention() still calls v2 with expf.
+// ---------------------------------------------------------------------------------------------
+template <int D, int Bc>
+__device__ __forceinline__ void tile_update_fastexp(const float (&q)[D], float (&o)[D], float& m, float& l,
+                                                    const float (*Ks)[D], const float (*Vs)[D], int nvalid) {
+    float s[Bc];
+    float tmax = -INFINITY;
+#pragma unroll
+    for (int r = 0; r < Bc; ++r) {
+        float acc = 0.f;
+        if (r < nvalid) {
+#pragma unroll
+            for (int d = 0; d < D; ++d) acc += q[d] * Ks[r][d];
+            tmax = fmaxf(tmax, acc);
+        }
+        s[r] = acc;
+    }
+    const float m_new = fmaxf(m, tmax);
+    const float corr = __expf(m - m_new);  // differs from tile_update: __expf instead of expf. exp(-inf) is still 0.
+    l *= corr;
+#pragma unroll
+    for (int d = 0; d < D; ++d) o[d] *= corr;
+#pragma unroll
+    for (int r = 0; r < Bc; ++r) {
+        if (r < nvalid) {
+            const float p = __expf(s[r] - m_new);  // differs from tile_update: __expf instead of expf
+            l += p;
+#pragma unroll
+            for (int d = 0; d < D; ++d) o[d] += p * Vs[r][d];
+        }
+    }
+    m = m_new;
+}
+
+// Same as flash_attn_fwd_v2 line for line, except it calls tile_update_fastexp.
+template <int D, int Bc>
+__global__ void __launch_bounds__(kBr)
+flash_attn_fwd_v2_fastexp(const float* __restrict__ Q, const float* __restrict__ K, const float* __restrict__ V,
+                          float* __restrict__ O, int N, float scale, bool causal) {
+    const size_t base = (size_t)blockIdx.y * N * D;
+    const int row = blockIdx.x * blockDim.x + threadIdx.x;
+    __shared__ float Ks[Bc][D];
+    __shared__ float Vs[Bc][D];
+
+    float q[D], o[D];
+    float m = -INFINITY, l = 0.f;
+    if (row < N) {
+#pragma unroll
+        for (int d = 0; d < D; ++d) { q[d] = Q[base + (size_t)row * D + d] * scale; o[d] = 0.f; }
+    }
+    const int kvEnd = causal ? min(N, (int)((blockIdx.x + 1) * blockDim.x)) : N;
+
+    for (int j0 = 0; j0 < kvEnd; j0 += Bc) {
+        load_kv_tile<D, Bc>(K, V, Ks, Vs, base, j0, N);
+        __syncthreads();
+        if (row < N) {
+            const int nvalid = valid_keys(j0, Bc, N, row, causal);
+            if (nvalid > 0) tile_update_fastexp<D, Bc>(q, o, m, l, Ks, Vs, nvalid);  // the only change
+        }
+        __syncthreads();
+    }
+    if (row < N) {
+        const float inv = 1.f / l;
+#pragma unroll
+        for (int d = 0; d < D; ++d) O[base + (size_t)row * D + d] = o[d] * inv;
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Experiment-only launcher (G13, G18, G21): the same kernels as launch() below, with the tile size Bc chosen
+// at run time from a fixed list. No kernel logic changes here: each case is just another template instantiation.
+//   v1 at Bc = 32 or 64   (G21: the library launches v1 at 64)
+//   v2 at Bc = 16, 32, 64 (G18/G21: the library launches v2 at 32)
+//   v2 with __expf at Bc = 32 (G13)
+// Shared memory per block is 2 * Bc * D * 4 bytes: 32 KB at Bc = 64, D = 64, under the 48 KB static limit.
+// ---------------------------------------------------------------------------------------------
+template <int D>
+void launch_variant(int version, int Bc, bool fastexp, const float* q, const float* k, const float* v, float* o,
+                    int BH, int N, float scale, bool causal, cudaStream_t stream) {
+    const dim3 grid((N + kBr - 1) / kBr, BH), block(kBr);
+    if (fastexp) {
+        TORCH_CHECK(version == 2 && Bc == 32, "fastexp variant exists only for v2 at Bc = 32");
+        flash_attn_fwd_v2_fastexp<D, 32><<<grid, block, 0, stream>>>(q, k, v, o, N, scale, causal);
+    } else if (version == 1 && Bc == 32) {
+        flash_attn_fwd_v1<D, 32><<<grid, block, 0, stream>>>(q, k, v, o, N, scale, causal);
+    } else if (version == 1 && Bc == 64) {
+        flash_attn_fwd_v1<D, 64><<<grid, block, 0, stream>>>(q, k, v, o, N, scale, causal);
+    } else if (version == 2 && Bc == 16) {
+        flash_attn_fwd_v2<D, 16><<<grid, block, 0, stream>>>(q, k, v, o, N, scale, causal);
+    } else if (version == 2 && Bc == 32) {
+        flash_attn_fwd_v2<D, 32><<<grid, block, 0, stream>>>(q, k, v, o, N, scale, causal);
+    } else if (version == 2 && Bc == 64) {
+        flash_attn_fwd_v2<D, 64><<<grid, block, 0, stream>>>(q, k, v, o, N, scale, causal);
+    } else {
+        TORCH_CHECK(false, "no variant for version ", version, " with Bc = ", Bc);
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
 // Host wrapper
 // ---------------------------------------------------------------------------------------------
 template <int D>
@@ -252,4 +358,34 @@ torch::Tensor attention_forward_version(torch::Tensor q, torch::Tensor k, torch:
 
 torch::Tensor attention_forward(torch::Tensor q, torch::Tensor k, torch::Tensor v, bool causal) {
     return attention_forward_version(q, k, v, causal, 2);  // v2 measured fastest on RTX 4090 (README)
+}
+
+// Experiment-only entry point for the variants above (G13, G18, G21). Same input checks as
+// attention_forward_version; the default attention() and attention_version() paths are unchanged.
+torch::Tensor attention_forward_variant(torch::Tensor q, torch::Tensor k, torch::Tensor v, bool causal,
+                                        int64_t version, int64_t Bc, bool fastexp) {
+    CHECK_INPUT(q);
+    CHECK_INPUT(k);
+    CHECK_INPUT(v);
+    TORCH_CHECK(q.dim() >= 2, "q must be [..., N, D]");
+    TORCH_CHECK(q.sizes() == k.sizes() && q.sizes() == v.sizes(), "q, k, v must have the same shape");
+    TORCH_CHECK(q.device() == k.device() && q.device() == v.device(), "q, k, v must be on the same device");
+    const int64_t N = q.size(-2), D = q.size(-1);
+    TORCH_CHECK(D == 32 || D == 64, "head dim must be 32 or 64, got ", D);
+    TORCH_CHECK(N <= INT32_MAX, "sequence too long");
+    const c10::cuda::CUDAGuard guard(q.device());
+    auto o = torch::empty_like(q);
+    if (q.numel() == 0) return o;
+    const int64_t BH = q.numel() / (N * D);
+    TORCH_CHECK(BH <= 65535, "batch*heads must be <= 65535 (grid.y limit)");
+    const float scale = 1.f / sqrtf((float)D);
+    auto stream = at::cuda::getCurrentCUDAStream();
+    if (D == 64)
+        launch_variant<64>((int)version, (int)Bc, fastexp, q.data_ptr<float>(), k.data_ptr<float>(),
+                           v.data_ptr<float>(), o.data_ptr<float>(), (int)BH, (int)N, scale, causal, stream);
+    else
+        launch_variant<32>((int)version, (int)Bc, fastexp, q.data_ptr<float>(), k.data_ptr<float>(),
+                           v.data_ptr<float>(), o.data_ptr<float>(), (int)BH, (int)N, scale, causal, stream);
+    CUDA_CHECK(cudaGetLastError());
+    return o;
 }

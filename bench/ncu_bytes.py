@@ -32,8 +32,9 @@ CASES = [  # kernel, impl, size (as in predictions.csv), profile_one args, kerne
 ]
 
 
-def run(args, regex):
-    cmd = ["ncu", "--csv", "--clock-control", "none", "--metrics", ",".join(METRICS)]
+def run(args, regex, metrics=None):
+    # metrics=None keeps this script's own list; gaps.py passes other lists for its Nsight items.
+    cmd = ["ncu", "--csv", "--clock-control", "none", "--metrics", ",".join(metrics or METRICS)]
     if regex:
         cmd += ["-k", regex, "-c", "1"]
     cmd += [PY, "bench/profile_one.py", *args.split()]
@@ -51,10 +52,11 @@ def run(args, regex):
     return list(kernels.values())
 
 
-def main():
+def main(cases=CASES, out="results/ncu_bytes.csv"):
+    """cases/out default to the original 16K-token check; gaps.py (G4) reuses this with the 4K-token cases."""
     preds = {(p["kernel"], p["impl"], p["size"]): p for p in csv.DictReader(open("results/predictions.csv"))}
     rows = []
-    for kernel, impl, size, args, regex in CASES:
+    for kernel, impl, size, args, regex in cases:
         ks = run(args, regex)
         s = lambda m: sum(k.get(m, 0) for k in ks)
         p = preds[(kernel, impl, size)]
@@ -77,11 +79,12 @@ def main():
         rows.append(row)
         print(row)
     fields = list(dict.fromkeys(k for r in rows for k in r))
-    with open("results/ncu_bytes.csv", "w", newline="") as f:
+    with open(out, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=fields)
         w.writeheader()
         w.writerows(rows)
-    print("wrote results/ncu_bytes.csv")
+    print(f"wrote {out}")
+    return rows
 
 
 if __name__ == "__main__":

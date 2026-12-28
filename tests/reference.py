@@ -20,3 +20,13 @@ def attention_ref(q, k, v, causal):
         mask = torch.ones(n, n, dtype=torch.bool, device=s.device).triu(1)
         s = s.masked_fill(mask, float("-inf"))
     return torch.softmax(s, dim=-1) @ v.double()
+
+
+def attention_ref_per_head(q, k, v, causal):
+    """Same as attention_ref, one head at a time, so the float64 N x N score matrix exists for one head only.
+    At N = 4,096 that is 134 MB per head instead of 4.3 GB for 32 heads (G10)."""
+    qf, kf, vf = (t.reshape(-1, *t.shape[-2:]) for t in (q, k, v))
+    out = torch.empty(qf.shape, dtype=torch.float64, device=q.device)
+    for h in range(qf.shape[0]):
+        out[h] = attention_ref(qf[h], kf[h], vf[h], causal)
+    return out.reshape(q.shape)

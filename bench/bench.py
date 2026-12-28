@@ -70,6 +70,22 @@ def l2_flush(mode):
         _flush_buf.sum(dtype=torch.int32)
 
 
+class Timing(float):
+    """A median time in ms that also carries the spread of the runs it came from (G3).
+
+    It *is* a float equal to the median, so every existing caller that does arithmetic with time_ms() gets exactly
+    the same number as before. Recorder.add reads .stats when it is there and adds min/max/IQR/std columns.
+    """
+
+    def __new__(cls, times):
+        t = sorted(times)
+        obj = super().__new__(cls, statistics.median(t))  # same median as before this class existed
+        q1, q3 = float(np.percentile(t, 25)), float(np.percentile(t, 75))
+        obj.stats = dict(ms_min=t[0], ms_max=t[-1], ms_q1=q1, ms_q3=q3, ms_iqr=q3 - q1,
+                         ms_std=statistics.stdev(t) if len(t) > 1 else 0.0, n_reps=len(t))
+        return obj
+
+
 def time_ms(fn, warmup=10, reps=100, flush="default"):
     flush = FLUSH_MODE if flush == "default" else flush
     for _ in range(warmup):
@@ -85,7 +101,7 @@ def time_ms(fn, warmup=10, reps=100, flush="default"):
         e.record()
         torch.cuda.synchronize()
         times.append(s.elapsed_time(e))
-    return statistics.median(times)
+    return Timing(times)  # behaves as the median (a float); .stats holds min/max/IQR/std
 
 
 def time_cpu_ms(fn, reps=3):
@@ -112,7 +128,9 @@ def gbps(nbytes, ms):
 
 class Recorder:
     FIELDS = ["kernel", "impl", "model", "shape", "ms", "bytes", "gbps", "pct_peak_bw", "pct_measured_bw", "flops", "tflops",
-              "max_err_vs_fp64", "speedup_vs_eager", "speedup_vs_unfused"]
+              "max_err_vs_fp64", "speedup_vs_eager", "speedup_vs_unfused",
+              # spread of the timed runs behind the median "ms" (G3); empty for CPU timings
+              "ms_min", "ms_max", "ms_q1", "ms_q3", "ms_iqr", "ms_std", "n_reps"]
 
     def __init__(self, peak_gbps, measured_gbps=None):
         # peak: spec-sheet DRAM bandwidth. measured: what a large device-to-device copy actually reaches on this
@@ -121,6 +139,8 @@ class Recorder:
 
     def add(self, kernel, impl, model, shape, ms, nbytes=None, flops=None, err=None):
         r = dict(kernel=kernel, impl=impl, model=model, shape=shape, ms=round(ms, 5))
+        for k, v in getattr(ms, "stats", {}).items():
+            r[k] = v if k == "n_reps" else round(v, 5)
         if nbytes:
             r["bytes"] = int(nbytes)
             r["gbps"] = round(gbps(nbytes, ms), 1)
@@ -389,13 +409,17 @@ def softmax_rowlen(peak_gbps, copy_gbps, out_csv, cols_list=ROWLEN_COLS, target_
         r = dict(cols=cols, rows=rows, row_kb=cols * 4 / 1024, input_mb=n / 1e6, waves=waves, resident_rows=slots)
         for mode, m in (("warm", None), ("cold", "write")):
             for k in fns:
-                r[f"{k}_{mode}_ms"] = t[k, m]
+                r[f"{k}_{mode}_ms"] = t[k, m]  # median
+                st = t[k, m].stats
+                r[f"{k}_{mode}_min_ms"], r[f"{k}_{mode}_max_ms"], r[f"{k}_{mode}_iqr_ms"] = st["ms_min"], st["ms_max"], st["ms_iqr"]
             r[f"ratio_3pass_over_online_{mode}"] = t["3pass", m] / t["online", m]
             # GB/s against the minimum traffic (read once + write once = 2n), the same convention as bench.csv.
             # A kernel whose extra reads go to DRAM shows up here as a lower number, not as more bytes.
             r[f"online_gbps_min_{mode}"] = gbps(2 * n, t["online", m])
             r[f"3pass_gbps_min_{mode}"] = gbps(2 * n, t["3pass", m])
         r["err_online"], r["err_3pass"] = err_online, err_3pass
+        # A fast but wrong result is a failure: same 1e-6 bound as tests/test_softmax.py.
+        r["correct"] = bool(err_online <= 1e-6 and err_3pass <= 1e-6)
         if peak_gbps:
             r["online_pct_peak_cold"] = 100 * r["online_gbps_min_cold"] / peak_gbps
             r["3pass_pct_peak_cold"] = 100 * r["3pass_gbps_min_cold"] / peak_gbps
@@ -427,6 +451,7 @@ def softmax_rowlen(peak_gbps, copy_gbps, out_csv, cols_list=ROWLEN_COLS, target_
     out_md = os.path.splitext(out_csv)[0] + ".md"
     open(out_md, "w").write("\n".join(md) + "\n")
     print(f"wrote {out_csv} and {out_md}")
+    return rows_out
 
 
 def main():
