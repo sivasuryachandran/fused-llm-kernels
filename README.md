@@ -8,9 +8,11 @@ TinyLlama-1.1B (hidden 2048, 32 heads × 64).
 
 > **Headline (RTX 4090, fp32):** fused add + RMSNorm and online softmax run at **90% of the 1,008 GB/s spec
 > DRAM bandwidth** (about 99% of what a plain 1 GiB copy reaches on the same card). Fused add + RMSNorm is
-> **1.24× faster than PyTorch eager** at 16,384 tokens. Tiled attention v2 is **16% faster than v1** and
-> **4.7× faster than the unfused cuBLAS path** at N = 4,096, and stays **0.72× the speed of PyTorch SDPA**.
-> All 261 tests pass and compute-sanitizer is clean.
+> **1.24× faster than PyTorch eager** at 16,384 tokens. Tiled attention v2 is **16% faster than v1** (a gain
+> that comes from its smaller tile, not its per-tile rescaling; see the follow-up below) and **4.7× faster than
+> the unfused cuBLAS path** at N = 4,096, and stays **0.72× the speed of PyTorch SDPA**. All tests pass and
+> compute-sanitizer is clean. Online softmax beats the 3-pass version by up to **1.31× on rows of 49K columns
+> or more**, and ties it below 8K.
 
 ## Results
 
@@ -31,7 +33,7 @@ device-to-device copy measured 916 GB/s in this run; fp32 peak 82.6 TFLOP/s. TF3
 | attention v1 | BH 32, N 2048, causal | 1.610 | 0.977 (SDPA) | 6.093 | n/a | 12.5% | 1.2e-6 |
 | attention v2 (tile rescale) | BH 32, N 2048, causal | **1.359** | 0.977 (SDPA) | 6.093 | n/a | 16.7% | 1.2e-6 |
 | attention v3 (coalesced Q/O) | BH 32, N 2048, causal | 1.508 | 0.977 (SDPA) | 6.093 | n/a | 12.5% | 1.2e-6 |
-| attention v2 | BH 32, N 4096, causal | **5.187** | 3.748 (SDPA) | 24.48 | n/a | 16.7% | (fp64 reference skipped above N = 2048) |
+| attention v2 | BH 32, N 4096, causal | **5.187** | 3.748 (SDPA) | 24.48 | n/a | 16.7% | 1.1e-6 (follow-up run, G10) |
 
 Two bandwidth columns: "% of 1,008" is against the spec sheet; "% of 897" is against an achievable-bandwidth
 figure measured earlier on this card. This run's own copy test reached 916 GB/s, which is why some kernels
@@ -57,17 +59,24 @@ and fused is one launch instead of two.
 
 **Online softmax ties the 3-pass version.** At every DRAM-sized shape both run at ~90% of peak in the same time.
 A row of 2,048–4,096 floats is 8–16 KB, so the 3-pass kernel's extra reads of the same row hit L1/L2, not DRAM.
-The one-read advantage only matters when a row is too big to stay cached. At mid-size shapes that fit in L2
+The one-read advantage only matters when a row is too big to stay cached, and the follow-up sweep measured
+where that starts (`results/softmax_rowlen.md`): online pulls ahead at about 12K columns and levels off at
+1.29–1.31× from 49K columns, just under the 4/3 limit of 3 vs 4 row-sized memory transfers. On those long rows
+PyTorch's softmax beats both of ours up to 131K columns; ours wins only at 262K. At mid-size shapes that fit in L2
 (16,384 × 512) both of ours are slower than PyTorch (0.47–0.60×): with 512 columns, a 256-thread block per row
 gives each thread two elements, and the block-wide reductions dominate. PyTorch switches to a different kernel
 for short rows; ours doesn't.
 
-**Attention: v2 helped, v3 didn't.** Per-tile rescaling (v2) cut time 16% vs v1 at N = 2,048 and 4,096.
+**Attention: v2 helped, v3 didn't.** v2 cut time 16% vs v1 at N = 2,048 and 4,096. The follow-up run split that
+gain (`results/attn_v1v2_split.csv`): it all comes from v2's smaller tile (Bc = 32 vs v1's 64). At the same tile
+size v1 is as fast as v2 or faster, so the per-tile rescaling itself doesn't help; v1 at Bc = 32 was the fastest
+kernel in that run (4.75 vs 5.37 ms at N = 4,096). `fk.attention` still uses v2, since v1 at Bc = 32 is not a
+library default.
 Coalescing the Q loads and O stores (v3) made it 11% slower than v2. Q and O are touched once per row, a
 tiny share of the traffic, while v3's extra 16.6 KB of shared memory drops resident blocks per SM from 4 to 3
 (theoretical occupancy 16.7% → 12.5%). Nsight confirms the occupancy drop: achieved occupancy 13.5% for v2 and
 10.9% for v3, and v3 takes 12% longer under the profiler. So `fk.attention` uses v2. At N ≥ 2,048 every version is 2.9–4.7× faster than the unfused cuBLAS path (v2: 3.5–4.7×), and v2 runs
-at 0.72× of SDPA. All three hold 64-float q and o arrays in registers (166–217 registers per thread), which caps
+at 0.72× of SDPA. All three hold 64-float q and o arrays in registers (166–217 registers per thread in this build, 158–239 with CUDA 12.4), which caps
 occupancy at 12.5–16.7%. That is the main limit of the one-thread-per-row design.
 
 **Accuracy.** Every kernel's max error vs float64 is ≤ 1.5e-6, inside every test tolerance (softmax by 3×, attention by 13×).
@@ -78,9 +87,10 @@ attention BH 32, N 1,024 takes 310 ms (743× slower than v2).
 
 ### Correctness on the GPU
 
-- `pytest`: **261 passed** (216 CUDA tests + 45 NumPy-port tests), unchanged tolerances.
+- `pytest`: **261 passed** (216 CUDA tests + 45 NumPy-port tests), unchanged tolerances. With the follow-up
+  tests added (kernel variants, attention at N = 4,096, the RMSNorm overflow limit): **466 passed** on the VM.
 - `scripts/sanitize.sh`: **24/24 clean** (memcheck, racecheck and synccheck on every kernel, at shapes that hit
-  tile edges).
+  tile edges). With initcheck and the new variants added: **52/52 clean** on the VM.
 - Racecheck found one real race in the first run, in the block reduction (`blockReduce` in `common.cuh` and
   `blockReduceMS` in `softmax.cu`). Every warp read the per-warp partials while thread 0 could already be
   overwriting `sm[0]` with the final result. The values read by warps 1–7 were thrown away, so outputs were never
@@ -260,12 +270,27 @@ improvement from each version. It does not beat FlashAttention.
 
 ## Limitations
 
-fp32 only; head dim 32 or 64; self-attention (Nq = Nk) for causal; no backward pass; RMSNorm overflows if Σh²
-exceeds fp32 range (entries above ~1e18), the same as a naive fp32 implementation.
+fp32 only; head dim 32 or 64; self-attention (Nq = Nk) for causal; no backward pass. RMSNorm overflows once Σh²
+exceeds the fp32 range, the same as a naive fp32 implementation: measured at about 6e17 when every entry of a
+896-wide row is that large, and about 1.8e19 for a single large entry (`results/rmsnorm_overflow.md`). Past that
+the output row is all zeros, not inf or NaN, so the failure is silent. On rows of 98K columns or more, softmax
+error reaches 1.1–1.3e-6, just over the 1e-6 bound used for shorter rows (float32 rounding in the long sum; see
+`results/gap_findings.md`, G1).
 
-Not yet measured:
-- **Which SDPA backend PyTorch picked** for the fp32 attention baseline. The kernel PyTorch actually launched was
-  not recorded.
-- **Run-to-run spread.** Every timing in `results/` is a median; the min, max and spread were not saved.
-- **Nsight at 4K tokens.** The DRAM byte check covers 16,384 × 2,048 only, so the 4K-token fusion result has no
-  byte-level evidence yet.
+Measured in the follow-up run (`results/gap_findings.md`, PyTorch 2.6 VM):
+- **Run-to-run spread:** three full benchmark runs agree within 4.8% at every shape, and within 1.3% above
+  100 µs (`results/bench_spread.md`).
+- **SDPA backend on PyTorch 2.6: the MATH fallback.** `bench.py` passes 3-D `[BH, N, D]` tensors, and on
+  PyTorch 2.6 every fused SDPA backend refuses 3-D input. So the PyTorch 2.6 attention comparisons
+  (`cold_vs_warm*.csv`, where v2 is "3–4.6× faster than SDPA") are against PyTorch's unfused fallback, not a fused
+  kernel. The main table above (PyTorch 2.14) ran a fused backend; which one was not recorded.
+- **Warm PyTorch times at small shapes include CPU launch gaps:** at 1K tokens PyTorch's 7 kernels take 29 µs of
+  GPU time inside a 108 µs warm measurement (`results/warm_anomaly.md`).
+
+Still open (scripts and predictions committed: `bench/followup2.py`, `results/followup2_predictions.md`; the GPU
+VM went offline before they ran):
+- SDPA with 4-D inputs on PyTorch 2.6, i.e. the fused-kernel comparison.
+- Nsight at 4K tokens without the profiler's per-kernel cache flush. The run with the flush
+  (`results/ncu_bytes_4k.csv`) cannot show L2 reuse between PyTorch's kernels, so the "fusion ties at 4K because
+  the intermediate stays in L2" explanation above is still untested.
+- PyTorch's own fp32 softmax error on rows of 98K+ columns, and Nsight on long softmax rows.
