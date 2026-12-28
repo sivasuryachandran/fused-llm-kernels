@@ -18,7 +18,7 @@ TinyLlama-1.1B (hidden 2048, 32 heads × 64).
 
 Every number comes from a script: `bench/bench.py` writes `results/bench.csv` (112 rows: every kernel, baseline
 and shape), and `bench/occupancy.py` writes `results/occupancy_theoretical.csv`. Logs of the whole run are in
-`logs/`. Nothing is typed by hand. Median of 100 timed runs (30 for attention) after warm-up, CUDA events.
+`logs/`. Nothing is typed in manually. Median of 100 timed runs (30 for attention) after warm-up, CUDA events.
 
 **Hardware / software:** NVIDIA GeForce RTX 4090 (24 GB, sm_89), driver 610.57.04, CUDA 13.2, PyTorch
 2.14.1+cu132, Ubuntu 24.04 in a Vast.ai Docker container. Spec DRAM bandwidth 1,008 GB/s; a 1 GiB
