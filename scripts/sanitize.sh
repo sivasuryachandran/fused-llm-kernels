@@ -14,7 +14,12 @@ for tool in memcheck racecheck synccheck initcheck; do
               "--kernel attention_variant --version 1 --bc 32 --BH 2 --N 130" \
               "--kernel attention_variant --version 2 --bc 16 --BH 2 --N 130" \
               "--kernel attention_variant --version 2 --bc 64 --BH 2 --N 130" \
-              "--kernel attention_variant --version 2 --bc 32 --fastexp --BH 2 --N 130"; do
+              "--kernel attention_variant --version 2 --bc 32 --fastexp --BH 2 --N 130" \
+              "--kernel softmax_variant --acc serial --rows 7 --H 3000" \
+              "--kernel softmax_variant --acc kahan --rows 7 --H 3000" \
+              "--kernel softmax_variant --acc pairwise --rows 7 --H 3000" \
+              "--kernel softmax_variant --acc fp64 --rows 7 --H 3000" \
+              "--kernel softmax_variant --acc pairwise --rows 3 --H 100"; do
     echo "== $tool $args"
     # shellcheck disable=SC2086
     compute-sanitizer --tool $tool --error-exitcode 1 $PY bench/profile_one.py $args
