@@ -106,6 +106,96 @@ def online_softmax_port(x, block=256):
         return (np.exp(x - bm[:, None]) * inv[:, None]).astype(f32)
 
 
+VARIANTS = ("serial", "kahan", "pairwise", "fp64")
+PAIR_CHUNK, PAIR_LEVELS = 8, 21  # PairwiseSum::kChunk, kLevels
+
+
+def online_softmax_variant_port(x, variant, block=256):
+    """Port of online_softmax_acc_kernel: same per-thread loop, with the per-thread sum done as in csrc/softmax.cu.
+    'serial' is online_softmax_port. numpy's float32 exp is not CUDA's expf, so results match the GPU's algorithm,
+    not its bits."""
+    if variant == "serial":
+        return online_softmax_port(x, block)
+    x = x.astype(f32)
+    rows, cols = x.shape
+    m = np.full((rows, block), NEG_INF, f32)
+    if variant == "kahan":
+        s, c = np.zeros((rows, block), f32), np.zeros((rows, block), f32)
+    elif variant == "pairwise":
+        chunk = np.zeros((rows, block), f32)
+        in_chunk = np.zeros((rows, block), np.int64)
+        n_chunks = np.zeros((rows, block), np.int64)
+        lvl = np.zeros((PAIR_LEVELS, rows, block), f32)
+    elif variant == "fp64":
+        s64 = np.zeros((rows, block), np.float64)
+    else:
+        raise ValueError(variant)
+    with np.errstate(invalid="ignore", over="ignore"):
+        for i0 in range(0, cols, block):
+            idx = np.arange(i0, min(i0 + block, cols))
+            t = idx - i0
+            v = x[:, idx]
+            live = v != NEG_INF                      # masked entries are skipped
+            mt = m[:, t]
+            grow = live & (v > mt)                   # new max: rescale by f = exp(m_old - v)
+            f = np.where(grow, np.exp(mt - v), f32(1)).astype(f32)
+            mn = np.where(grow, v, mt)
+            term = np.exp(v - mn).astype(f32)        # NaN input: v > m is False, term = exp(NaN) = NaN
+            if variant == "kahan":
+                st, ct = s[:, t], c[:, t]
+                p = (st * f).astype(f32)
+                e = (st.astype(np.float64) * f - p).astype(f32)  # fmaf(s, f, -p): exact product error, rounded once
+                ct = np.where(grow, (ct * f).astype(f32) + e, ct).astype(f32)
+                st = np.where(grow, p, st)
+                tot = (st + term).astype(f32)
+                err = np.where(np.abs(st) >= np.abs(term), (st - tot) + term, (term - tot) + st).astype(f32)
+                s[:, t] = np.where(live, tot, st)
+                c[:, t] = np.where(live, (ct + err).astype(f32), ct)
+            elif variant == "pairwise":
+                ch = np.where(grow, chunk[:, t] * f, chunk[:, t]).astype(f32)
+                lv = np.where(grow[None], lvl[:, :, t] * f[None], lvl[:, :, t]).astype(f32)
+                ch = np.where(live, (ch + term).astype(f32), ch)
+                ic = in_chunk[:, t] + live
+                full = ic == PAIR_CHUNK
+                carry, placed = ch.copy(), ~full
+                nc = n_chunks[:, t]
+                for lv_i in range(PAIR_LEVELS):
+                    bit = ((nc >> lv_i) & 1).astype(bool)
+                    take = ~placed & bit
+                    carry = np.where(take, (carry + lv[lv_i]).astype(f32), carry)
+                    lv[lv_i] = np.where(take, f32(0), lv[lv_i])
+                    put = ~placed & ~bit
+                    lv[lv_i] = np.where(put, carry, lv[lv_i])
+                    placed |= put
+                lvl[:, :, t] = lv
+                n_chunks[:, t] = nc + full
+                chunk[:, t] = np.where(full, f32(0), ch)
+                in_chunk[:, t] = np.where(full, 0, ic)
+            else:  # fp64
+                st = np.where(grow, s64[:, t] * np.float64(1) * f.astype(np.float64), s64[:, t])
+                s64[:, t] = np.where(live, st + term.astype(np.float64), st)
+            m[:, t] = np.where(live, mn, mt)
+        if variant == "kahan":
+            tot = (s + c).astype(f32)
+        elif variant == "pairwise":
+            tot = chunk.copy()
+            for lv_i in range(PAIR_LEVELS):
+                tot = (tot + lvl[lv_i]).astype(f32)
+        else:
+            tot = s64.astype(f32)
+        tot = np.where(m == NEG_INF, f32(0), tot)  # empty thread -> (-inf, 0)
+        n_warps = block // 32
+        wm, ws = _warp_reduce_ms(m.reshape(rows, n_warps, 32), tot.reshape(rows, n_warps, 32))
+        sm_m = np.full((rows, 32), NEG_INF, f32)
+        sm_s = np.zeros((rows, 32), f32)
+        sm_m[:, :n_warps], sm_s[:, :n_warps] = wm[..., 0], ws[..., 0]
+        bm, bs = _warp_reduce_ms(sm_m, sm_s)
+        bm, bs = bm[:, 0], bs[:, 0]
+        with np.errstate(divide="ignore"):
+            inv = (f32(1) / bs).astype(f32)
+        return (np.exp(x - bm[:, None]) * inv[:, None]).astype(f32)
+
+
 # ---------------------------------------------------------------- attention.cu
 def _attn_head_v1(q, k, v, causal, Br=64, Bc=64):
     """One head. Rows of a block are vectorized; the key loop is sequential like the kernel."""

@@ -81,3 +81,54 @@ def test_attention_port_sharp(version):
     for causal in (False, True):
         out = attention_port(q, k, v, causal, version)
         assert np.abs(out - attention64(q, k, v, causal)).max() < tol
+
+
+# ---- accuracy-study variants (same bounds as tests/test_softmax_variants.py; see that file for the derivation) ----
+from numpy_port import VARIANTS, online_softmax_variant_port  # noqa: E402
+
+_U = 2.0 ** -24
+
+
+def _rowsum_tol(variant, cols):
+    import math
+
+    n_t = max(1, math.ceil(cols / 256))
+    acc = {"serial": n_t - 1, "kahan": 2, "fp64": 0,
+           "pairwise": min(n_t, 8) - 1 + max(0, math.ceil(math.log2(max(1, n_t / 8))))}[variant]
+    return (acc + 2 * 8 + 6) * _U
+
+
+@pytest.mark.parametrize("variant", VARIANTS)
+@pytest.mark.parametrize("cols", [1, 31, 1000, 65536, 262144])
+def test_softmax_variant_port_bound(variant, cols):
+    x = (5 * np.random.default_rng(cols).standard_normal((4, cols))).astype(np.float32)
+    y = online_softmax_variant_port(x, variant)
+    rs = np.abs(y.astype(np.float64).sum(-1) - 1).max()
+    assert rs <= _rowsum_tol(variant, cols), (variant, cols, rs)
+    span = float((x.max(-1, keepdims=True) - x).max())
+    assert np.abs(y - softmax64(x)).max() <= _rowsum_tol(variant, cols) + span * _U
+
+
+def test_softmax_variant_port_serial_is_original():
+    x = (5 * np.random.default_rng(1).standard_normal((3, 70000))).astype(np.float32)
+    assert np.array_equal(online_softmax_variant_port(x, "serial"), online_softmax_port(x))
+
+
+def test_softmax_variant_port_compensation_helps_on_long_rows():
+    # Not a bound: the design claim the study tests. On 262K columns the compensated and float64 sums must land
+    # closer to 1 than the serial float sum (NumPy-port result: 1.44e-6 serial vs ~1.1e-7, measured before this test).
+    x = (5 * np.random.default_rng(7).standard_normal((8, 262144))).astype(np.float32)
+    rs = {v: np.abs(online_softmax_variant_port(x, v).astype(np.float64).sum(-1) - 1).max() for v in VARIANTS}
+    assert rs["kahan"] < rs["serial"] and rs["fp64"] < rs["serial"], rs
+
+
+@pytest.mark.parametrize("variant", VARIANTS)
+def test_softmax_variant_port_special(variant):
+    x = np.random.default_rng(2).standard_normal((2, 1000)).astype(np.float32)
+    x[:, 17] = -np.inf
+    y = online_softmax_variant_port(x, variant)
+    assert (y[:, 17] == 0).all() and np.abs(y - softmax64(x)).max() <= 1e-6
+    assert np.isnan(online_softmax_variant_port(np.full((1, 64), -np.inf, np.float32), variant)).all()
+    r = np.linspace(-20, 20, 65536, dtype=np.float32)[None]  # max grows at every element: rescale every add
+    yr = online_softmax_variant_port(r, variant)
+    assert abs(yr.astype(np.float64).sum() - 1) <= _rowsum_tol(variant, 65536)
