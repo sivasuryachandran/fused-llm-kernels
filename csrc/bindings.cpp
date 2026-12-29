@@ -9,6 +9,7 @@ torch::Tensor attention_forward_version(torch::Tensor q, torch::Tensor k, torch:
                                         int64_t version);
 // Experiment-only variants (bench/gaps.py). Not used by the default API paths.
 torch::Tensor softmax_1exp_forward(torch::Tensor x);
+torch::Tensor softmax_variant_forward(torch::Tensor x, int64_t variant);
 torch::Tensor attention_forward_variant(torch::Tensor q, torch::Tensor k, torch::Tensor v, bool causal,
                                         int64_t version, int64_t Bc, bool fastexp);
 
@@ -25,6 +26,9 @@ PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
           py::arg("q"), py::arg("k"), py::arg("v"), py::arg("causal"), py::arg("version"));
     m.def("softmax_1exp", &softmax_1exp_forward,
           "Experiment: online softmax with one expf per element in the common case (G20)");
+    m.def("softmax_variant", &softmax_variant_forward,
+          "Experiment: online softmax with per-thread sum 0 serial, 1 kahan, 2 pairwise, 3 fp64 (accuracy study)",
+          py::arg("x"), py::arg("variant"));
     m.def("attention_variant", &attention_forward_variant,
           "Experiment: attention v1/v2 at a chosen tile size Bc, optionally v2 with __expf (G13, G18, G21)",
           py::arg("q"), py::arg("k"), py::arg("v"), py::arg("causal"), py::arg("version"), py::arg("Bc"),

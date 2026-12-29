@@ -4,7 +4,8 @@ import torch  # noqa: F401  (loads libtorch before the extension)
 from . import _C
 
 __all__ = ["rmsnorm", "add_rmsnorm", "softmax", "softmax3", "attention", "attention_version",
-           "softmax_1exp", "attention_variant"]
+           "softmax_1exp", "attention_variant", "softmax_variant",
+           "SOFTMAX_VARIANTS"]
 
 
 def rmsnorm(x, w, eps=1e-6):
@@ -48,3 +49,12 @@ def softmax_1exp(x):
 def attention_variant(q, k, v, causal, version, Bc, fastexp=False):
     """Attention v1 (Bc 32/64) or v2 (Bc 16/32/64) at an explicit tile size; fastexp=True is v2 with __expf (Bc 32)."""
     return _C.attention_variant(q, k, v, causal, version, Bc, fastexp)
+
+
+# Long-row accuracy study (bench/softmax_accuracy.py): how each thread adds up its own terms in online softmax.
+SOFTMAX_VARIANTS = {"serial": 0, "kahan": 1, "pairwise": 2, "fp64": 3}
+
+
+def softmax_variant(x, variant):
+    """Online softmax with the per-thread sum done as 'serial' (= softmax), 'kahan', 'pairwise' or 'fp64'."""
+    return _C.softmax_variant(x, SOFTMAX_VARIANTS[variant] if isinstance(variant, str) else int(variant))
