@@ -14,6 +14,57 @@ TinyLlama-1.1B (hidden 2048, 32 heads × 64).
 > compute-sanitizer is clean. Online softmax beats the 3-pass version by up to **1.31× on rows of 49K columns
 > or more**, and ties it below 8K.
 
+## Results at a glance
+
+Three plots, all drawn from CSVs in `results/` by `bench/readme_figures.py`. Every number below is measured on
+an RTX 4090 in fp32; the full tables and methods follow in "Results".
+
+**1. Fusion only pays once the intermediate leaves the cache.** Fusing the residual add into RMSNorm saves
+writing and re-reading `x + r`. That only saves DRAM traffic once `x + r` stops fitting in the 72 MB L2. At 4K
+tokens it is 32 MB, stays in L2, and fusion gains nothing against PyTorch 2.14 (0.97×). At 16K tokens it gains
+1.24×. Against PyTorch 2.6's 7-kernel unfused path with a cold L2, the jump comes between 4K (1.32×) and 8K
+(2.28×) tokens.
+
+![fused add + RMSNorm speedup vs tokens](results/fig_fusion.png)
+
+**2. Two kernels sit on the memory roof; attention sits under both roofs.** RMSNorm and both softmaxes stream
+at 920–922 GB/s (91% of the 1,008 GB/s spec), so there is little left to gain in them. Attention reaches
+9.5–11.6 TFLOP/s, 11–14% of the fp32 peak, and is limited by neither bytes nor FLOPs. It is latency-bound: each
+thread holds a 64-float query and output row in registers (up to 239 registers per thread), which leaves room
+for 10.9–13.6% achieved occupancy.
+
+![measured roofline](results/fig_roofline.png)
+
+**3. The byte-count model, and where it was wrong.** I predicted each kernel's time from counted bytes before
+measuring anything (`results/predictions.csv`, committed first). It lands within 15% for the large memory-bound
+shapes. It misses in three places, each for a measured reason:
+- **Attention:** 2.7–12× slower than predicted. The bytes were right (Nsight DRAM reads match the count within
+  0.2%), so the time is lost to latency at low occupancy.
+- **PyTorch's unfused path at 8K–16K tokens:** 1.7–1.9× slower than predicted. I assumed 2 kernels; Nsight found
+  7, reading 806 MB where I counted 403 MB.
+- **Small shapes with a warm cache:** faster than predicted, because the data is already in L2 and never comes
+  from DRAM.
+
+![predicted vs measured](results/fig_perf_model.png)
+
+### What surprised me
+
+- **A data race that every test missed.** All 261 tests passed and repeated runs were bit-identical, but
+  compute-sanitizer's racecheck found a real race in the block reduction. While warps 1–7 were still reading the
+  per-warp partial sums from shared memory, thread 0 could already be overwriting `sm[0]` with the final result.
+  The values those warps read were thrown away, so no output was ever wrong. That is exactly why no test could
+  see it. The fix is one line in each of the two helpers: only warp 0 reads the partials.
+- **I credited a speedup to the wrong change.** Attention v2 was 16% faster than v1, and I attributed it to v2's
+  per-tile rescaling. Splitting the two changes showed it came from v2's smaller tile (32 keys instead of 64). At
+  the same 32-key tile, v1 is within 2% of v2 at N = 2,048 (1.454 vs 1.431 ms) and 12% faster at N = 4,096 (4.753
+  vs 5.373 ms).
+- **Fusion did nothing at 4K tokens.** My byte model predicted up to 1.5× for fused add + RMSNorm; at 4,096 tokens
+  it measured 0.97×. Nsight showed why: starting from a cold cache, PyTorch's 7 kernels read 67.5 MB from DRAM,
+  the same as the fused kernel. Its intermediate never left L2, so there was no traffic left to save.
+
+The same byte-counting applied to FFT convolution is in
+["How this applies to FFT convolution"](#how-this-applies-to-fft-convolution).
+
 ## Results
 
 Every number comes from a script: `bench/bench.py` writes `results/bench.csv` (112 rows: every kernel, baseline
@@ -147,6 +198,46 @@ baselines are not comparable with the table above).
 
 ![predicted vs measured](results/perf_model.png)
 
+## How this applies to FFT convolution
+
+*A byte-count model only. Nothing here is implemented or measured in this repo.*
+
+FFT convolution computes `y = IFFT(FFT(x) · H)`, where `H` is the filter's spectrum, computed once. It has the
+same shape of problem as add + RMSNorm: a chain of cheap steps, each reading and writing a whole array. So the
+same question decides it: how many bytes cross DRAM per element? Each element is a complex fp32 number, 8 bytes.
+I count `H` as free because it is reused across a batch of signals and stays in cache, the same assumption I
+made for RMSNorm's weight vector.
+
+| Approach | Kernels | DRAM traffic per element | Bytes per element |
+| --- | --- | --- | ---: |
+| Three separate kernels (cuFFT, multiply, cuFFT) | 3 | FFT: read x, write X (16). Multiply: read X, write X·H (16). IFFT: read, write y (16) | **48** |
+| cuFFT with a store callback | 2 | The multiply runs inside the FFT's store: FFT read x, write X·H (16). IFFT read, write y (16) | **32** |
+| cuFFT Device Extensions (cuFFTDx), one fused kernel | 1 | Read x once, write y once; the FFT, multiply and IFFT happen in registers and shared memory | **16** |
+
+**Is it memory-bound?** A complex FFT of length N costs about 5·N·log2(N) FLOPs, so 5·log2(N) per element. At
+N = 4,096 that is 60 per element, plus 6 for the complex multiply: 126 FLOPs per element for the whole
+convolution. That gives 126 / 48 = 2.6 FLOP per byte for three kernels and 126 / 16 = 7.9 for cuFFTDx. Both are
+far below the 4090's ridge point (82.6 TFLOP/s / 1,008 GB/s = 82 FLOP per byte). So the convolution is
+memory-bound, and time ≈ bytes / bandwidth. The model predicts **1.5×** for callbacks and **3×** for cuFFTDx,
+both relative to three kernels.
+
+**Where this repo says the prediction would break:**
+- **Cache.** The 4K-token result applies directly. If the intermediate spectrum fits in the 72 MB L2, the three
+  kernels re-read it from cache, not DRAM, and the fused versions gain far less than 3×. Fusion pays only above
+  roughly 72 MB of intermediate, which is 9.4M complex elements, and possibly earlier, since the input streams
+  through the same cache.
+- **Passes.** The 16-byte figure assumes one read and one write per FFT. That holds when one FFT fits on chip, the
+  sizes cuFFTDx is built for. A large cuFFT transform can take several passes over memory, so the
+  separate-kernel version could cost more than 48 bytes.
+- **Occupancy.** A fused kernel that holds a whole FFT in registers can run into the same limit as my attention
+  kernels: too many registers per thread, too few warps per SM, latency-bound under both roofs.
+
+**How I would check it**, with the method from this repo:
+1. Commit the byte counts above as predictions before measuring.
+2. Time all three versions with a warm and a cold L2.
+3. Read `dram__bytes_read.sum` and `dram__bytes_write.sum` from Nsight Compute for each kernel, and compare them
+   with the 48 / 32 / 16 counts.
+
 ## Reproduce
 
 ```bash
@@ -164,6 +255,7 @@ python bench/measure_for_model.py            # warm + cold measurements of the s
 python bench/ncu_bytes.py                    # Nsight DRAM bytes vs counted bytes
 python bench/perf_report.py                  # results/perf_model.md + results/perf_model.png
 python bench/occupancy.py                    # theoretical occupancy from the ptxas report in logs/03_build.log
+python bench/readme_figures.py               # results/fig_{fusion,roofline,perf_model}.png (no GPU needed)
 scripts/sanitize.sh                          # compute-sanitizer memcheck / racecheck / synccheck
 ```
 
@@ -189,6 +281,7 @@ bench/bench.py        latency, GB/s, % of peak, TFLOP/s, speedups for all kernel
 bench/profile_one.py  one launch of one kernel, for ncu / compute-sanitizer
 bench/roofline.py     roofline from ncu_metrics.csv (or bench.csv)
 bench/occupancy.py    theoretical occupancy per kernel from the compiler's register/shared-memory report
+bench/readme_figures.py  the three plots at the top of this README, from results/*.csv
 bench/ncu_summary.py  one row per Nsight report: throughput %, occupancy, top stalls, bound
 bench/perf_model.py   roofline performance model (with machine_numbers, measure_for_model, ncu_bytes,
                       perf_report, flush_probe)
