@@ -1,0 +1,30 @@
+== build: /root/fk/bin/python -m pip install -e . --no-build-isolation -v
+   exit 0 (logs/acc_build.log)
+   ptxas lines: 21 -> results/softmax_variant_ptxas.txt
+   no fast-math flag on the softmax compile line
+== pytest: /root/fk/bin/python -m pytest -q tests
+   exit 0 (logs/acc_pytest.log)
+..................                                                       [100%]
+== sanitize: bash -c 
+for tool in memcheck racecheck synccheck initcheck; do
+  for acc in serial kahan pairwise fp64; do
+    for shape in "--rows 7 --H 3000" "--rows 3 --H 100"; do
+      echo "== $tool $acc $shape"
+      compute-sanitizer --tool $tool --error-exitcode 1 /root/fk/bin/python bench/profile_one.py --kernel softmax_variant --acc $acc $shape || exit 1
+    done
+  done
+done; echo "variants: all clean"
+   exit 0 (logs/acc_sanitize.log)
+variants: all clean
+== baseline: /root/fk/bin/python bench/softmax_accuracy.py --variants serial --out results/softmax_accuracy_serial
+   exit 0 (logs/acc_baseline.log)
+== study: /root/fk/bin/python bench/softmax_accuracy.py --out results/softmax_accuracy
+   exit 0 (logs/acc_study.log)
+-rw-r--r-- 1 root root  80279 Dec 30 01:11 results/softmax_accuracy.csv
+-rw-r--r-- 1 root root   6725 Dec 30 01:11 results/softmax_accuracy.md
+-rw-r--r-- 1 root root 339922 Dec 30 01:11 results/softmax_accuracy.png
+-rw-r--r-- 1 root root  32280 Dec 30 01:10 results/softmax_accuracy_serial.csv
+-rw-r--r-- 1 root root   3672 Dec 30 01:10 results/softmax_accuracy_serial.md
+-rw-r--r-- 1 root root 253528 Dec 30 01:10 results/softmax_accuracy_serial.png
+-rw-r--r-- 1 root root    992 Dec 30 01:08 results/softmax_variant_nvcc_cmd.txt
+-rw-r--r-- 1 root root   2026 Dec 30 01:08 results/softmax_variant_ptxas.txt

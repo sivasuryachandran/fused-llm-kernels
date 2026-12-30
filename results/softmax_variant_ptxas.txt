@@ -1,0 +1,21 @@
+  ptxas info    : Compiling entry function '_ZN43_GLOBAL__N__7a247176_10_softmax_cu_aa00b58825online_softmax_acc_kernelILi256ELi3EEEvPKfPfi' for 'sm_89'
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 24 registers, 256 bytes smem, 372 bytes cmem[0]
+  ptxas info    : Compiling entry function '_ZN43_GLOBAL__N__7a247176_10_softmax_cu_aa00b58825online_softmax_acc_kernelILi256ELi2EEEvPKfPfi' for 'sm_89'
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 40 registers, 256 bytes smem, 372 bytes cmem[0]
+  ptxas info    : Compiling entry function '_ZN43_GLOBAL__N__7a247176_10_softmax_cu_aa00b58825online_softmax_acc_kernelILi256ELi1EEEvPKfPfi' for 'sm_89'
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 24 registers, 256 bytes smem, 372 bytes cmem[0]
+  ptxas info    : Compiling entry function '_ZN43_GLOBAL__N__7a247176_10_softmax_cu_aa00b58825online_softmax_acc_kernelILi256ELi0EEEvPKfPfi' for 'sm_89'
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 24 registers, 256 bytes smem, 372 bytes cmem[0]
+  ptxas info    : Compiling entry function '_ZN43_GLOBAL__N__7a247176_10_softmax_cu_aa00b58826online_softmax_1exp_kernelILi256EEEvPKfPfi' for 'sm_89'
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 24 registers, 256 bytes smem, 372 bytes cmem[0]
+  ptxas info    : Compiling entry function '_ZN43_GLOBAL__N__7a247176_10_softmax_cu_aa00b58815softmax3_kernelILi256EEEvPKfPfi' for 'sm_89'
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 38 registers, 256 bytes smem, 372 bytes cmem[0]
+  ptxas info    : Compiling entry function '_ZN43_GLOBAL__N__7a247176_10_softmax_cu_aa00b58821online_softmax_kernelILi256EEEvPKfPfi' for 'sm_89'
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 24 registers, 256 bytes smem, 372 bytes cmem[0]

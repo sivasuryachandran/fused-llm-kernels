@@ -1,0 +1,178 @@
+Using pip 26.3.1 from /root/fk/lib/python3.10/site-packages/pip (python 3.10)
+Obtaining file:///root/fused-llm-kernels
+  Checking if build backend supports build_editable: started
+  Running command Checking if build backend supports build_editable
+  Checking if build backend supports build_editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Running command Preparing editable metadata (pyproject.toml)
+  running dist_info
+  creating /tmp/pip-modern-metadata-i6p354pb/fused_kernels.egg-info
+  writing /tmp/pip-modern-metadata-i6p354pb/fused_kernels.egg-info/PKG-INFO
+  writing dependency_links to /tmp/pip-modern-metadata-i6p354pb/fused_kernels.egg-info/dependency_links.txt
+  writing top-level names to /tmp/pip-modern-metadata-i6p354pb/fused_kernels.egg-info/top_level.txt
+  writing manifest file '/tmp/pip-modern-metadata-i6p354pb/fused_kernels.egg-info/SOURCES.txt'
+  reading manifest file '/tmp/pip-modern-metadata-i6p354pb/fused_kernels.egg-info/SOURCES.txt'
+  adding license file 'LICENSE'
+  writing manifest file '/tmp/pip-modern-metadata-i6p354pb/fused_kernels.egg-info/SOURCES.txt'
+  creating '/tmp/pip-modern-metadata-i6p354pb/fused_kernels-0.1.0.dist-info'
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: fused_kernels
+  Building editable for fused_kernels (pyproject.toml): started
+  Running command Building editable for fused_kernels (pyproject.toml)
+  running editable_wheel
+  creating /tmp/pip-ephem-wheel-cache-fn8az3db/wheels/5d/d0/f9/8142004a00294881a059e25552365ab42e9e630f19d1f90985/tmp6mcp4atc/.tmp-a9szk59f/fused_kernels.egg-info
+  writing /tmp/pip-ephem-wheel-cache-fn8az3db/wheels/5d/d0/f9/8142004a00294881a059e25552365ab42e9e630f19d1f90985/tmp6mcp4atc/.tmp-a9szk59f/fused_kernels.egg-info/PKG-INFO
+  writing dependency_links to /tmp/pip-ephem-wheel-cache-fn8az3db/wheels/5d/d0/f9/8142004a00294881a059e25552365ab42e9e630f19d1f90985/tmp6mcp4atc/.tmp-a9szk59f/fused_kernels.egg-info/dependency_links.txt
+  writing top-level names to /tmp/pip-ephem-wheel-cache-fn8az3db/wheels/5d/d0/f9/8142004a00294881a059e25552365ab42e9e630f19d1f90985/tmp6mcp4atc/.tmp-a9szk59f/fused_kernels.egg-info/top_level.txt
+  writing manifest file '/tmp/pip-ephem-wheel-cache-fn8az3db/wheels/5d/d0/f9/8142004a00294881a059e25552365ab42e9e630f19d1f90985/tmp6mcp4atc/.tmp-a9szk59f/fused_kernels.egg-info/SOURCES.txt'
+  reading manifest file '/tmp/pip-ephem-wheel-cache-fn8az3db/wheels/5d/d0/f9/8142004a00294881a059e25552365ab42e9e630f19d1f90985/tmp6mcp4atc/.tmp-a9szk59f/fused_kernels.egg-info/SOURCES.txt'
+  adding license file 'LICENSE'
+  writing manifest file '/tmp/pip-ephem-wheel-cache-fn8az3db/wheels/5d/d0/f9/8142004a00294881a059e25552365ab42e9e630f19d1f90985/tmp6mcp4atc/.tmp-a9szk59f/fused_kernels.egg-info/SOURCES.txt'
+  creating '/tmp/pip-ephem-wheel-cache-fn8az3db/wheels/5d/d0/f9/8142004a00294881a059e25552365ab42e9e630f19d1f90985/tmp6mcp4atc/.tmp-a9szk59f/fused_kernels-0.1.0.dist-info'
+  creating /tmp/pip-ephem-wheel-cache-fn8az3db/wheels/5d/d0/f9/8142004a00294881a059e25552365ab42e9e630f19d1f90985/tmp6mcp4atc/.tmp-a9szk59f/fused_kernels-0.1.0.dist-info/WHEEL
+  running build_py
+  running build_ext
+  building 'fused_kernels._C' extension
+  Emitting ninja build file /tmp/tmprpqb7zic.build-temp/build.ninja...
+  Compiling objects...
+  Allowing ninja to set a default number of workers... (overridable by setting the environment variable MAX_JOBS=N)
+  [1/4] c++ -MMD -MF /tmp/tmprpqb7zic.build-temp/csrc/bindings.o.d -Wno-unused-result -Wsign-compare -DNDEBUG -g -fwrapv -O2 -Wall -g -fstack-protector-strong -Wformat -Werror=format-security -g -fwrapv -O2 -fPIC -I/root/fk/lib/python3.10/site-packages/torch/include -I/root/fk/lib/python3.10/site-packages/torch/include/torch/csrc/api/include -I/root/fk/lib/python3.10/site-packages/torch/include/TH -I/root/fk/lib/python3.10/site-packages/torch/include/THC -I/usr/local/cuda/include -I/root/fk/include -I/usr/include/python3.10 -c -c /root/fused-llm-kernels/csrc/bindings.cpp -o /tmp/tmprpqb7zic.build-temp/csrc/bindings.o -O3 -DTORCH_API_INCLUDE_EXTENSION_H '-DPYBIND11_COMPILER_TYPE="_gcc"' '-DPYBIND11_STDLIB="_libstdcpp"' '-DPYBIND11_BUILD_ABI="_cxxabi1011"' -DTORCH_EXTENSION_NAME=_C -D_GLIBCXX_USE_CXX11_ABI=0 -std=c++17
+  [2/4] /usr/local/cuda/bin/nvcc --generate-dependencies-with-compile --dependency-output /tmp/tmprpqb7zic.build-temp/csrc/softmax.o.d -I/root/fk/lib/python3.10/site-packages/torch/include -I/root/fk/lib/python3.10/site-packages/torch/include/torch/csrc/api/include -I/root/fk/lib/python3.10/site-packages/torch/include/TH -I/root/fk/lib/python3.10/site-packages/torch/include/THC -I/usr/local/cuda/include -I/root/fk/include -I/usr/include/python3.10 -c -c /root/fused-llm-kernels/csrc/softmax.cu -o /tmp/tmprpqb7zic.build-temp/csrc/softmax.o -D__CUDA_NO_HALF_OPERATORS__ -D__CUDA_NO_HALF_CONVERSIONS__ -D__CUDA_NO_BFLOAT16_CONVERSIONS__ -D__CUDA_NO_HALF2_OPERATORS__ --expt-relaxed-constexpr --compiler-options ''"'"'-fPIC'"'"'' -O3 -lineinfo -Xptxas -v -DTORCH_API_INCLUDE_EXTENSION_H '-DPYBIND11_COMPILER_TYPE="_gcc"' '-DPYBIND11_STDLIB="_libstdcpp"' '-DPYBIND11_BUILD_ABI="_cxxabi1011"' -DTORCH_EXTENSION_NAME=_C -D_GLIBCXX_USE_CXX11_ABI=0 -gencode=arch=compute_89,code=sm_89 -std=c++17
+  ptxas info    : 3 bytes gmem, 24 bytes cmem[4]
+  ptxas info    : Compiling entry function '_ZN43_GLOBAL__N__7a247176_10_softmax_cu_aa00b58825online_softmax_acc_kernelILi256ELi3EEEvPKfPfi' for 'sm_89'
+  ptxas info    : Function properties for _ZN43_GLOBAL__N__7a247176_10_softmax_cu_aa00b58825online_softmax_acc_kernelILi256ELi3EEEvPKfPfi
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 24 registers, 256 bytes smem, 372 bytes cmem[0]
+  ptxas info    : Compiling entry function '_ZN43_GLOBAL__N__7a247176_10_softmax_cu_aa00b58825online_softmax_acc_kernelILi256ELi2EEEvPKfPfi' for 'sm_89'
+  ptxas info    : Function properties for _ZN43_GLOBAL__N__7a247176_10_softmax_cu_aa00b58825online_softmax_acc_kernelILi256ELi2EEEvPKfPfi
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 40 registers, 256 bytes smem, 372 bytes cmem[0]
+  ptxas info    : Compiling entry function '_ZN43_GLOBAL__N__7a247176_10_softmax_cu_aa00b58825online_softmax_acc_kernelILi256ELi1EEEvPKfPfi' for 'sm_89'
+  ptxas info    : Function properties for _ZN43_GLOBAL__N__7a247176_10_softmax_cu_aa00b58825online_softmax_acc_kernelILi256ELi1EEEvPKfPfi
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 24 registers, 256 bytes smem, 372 bytes cmem[0]
+  ptxas info    : Compiling entry function '_ZN43_GLOBAL__N__7a247176_10_softmax_cu_aa00b58825online_softmax_acc_kernelILi256ELi0EEEvPKfPfi' for 'sm_89'
+  ptxas info    : Function properties for _ZN43_GLOBAL__N__7a247176_10_softmax_cu_aa00b58825online_softmax_acc_kernelILi256ELi0EEEvPKfPfi
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 24 registers, 256 bytes smem, 372 bytes cmem[0]
+  ptxas info    : Compiling entry function '_ZN43_GLOBAL__N__7a247176_10_softmax_cu_aa00b58826online_softmax_1exp_kernelILi256EEEvPKfPfi' for 'sm_89'
+  ptxas info    : Function properties for _ZN43_GLOBAL__N__7a247176_10_softmax_cu_aa00b58826online_softmax_1exp_kernelILi256EEEvPKfPfi
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 24 registers, 256 bytes smem, 372 bytes cmem[0]
+  ptxas info    : Compiling entry function '_ZN43_GLOBAL__N__7a247176_10_softmax_cu_aa00b58815softmax3_kernelILi256EEEvPKfPfi' for 'sm_89'
+  ptxas info    : Function properties for _ZN43_GLOBAL__N__7a247176_10_softmax_cu_aa00b58815softmax3_kernelILi256EEEvPKfPfi
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 38 registers, 256 bytes smem, 372 bytes cmem[0]
+  ptxas info    : Compiling entry function '_ZN43_GLOBAL__N__7a247176_10_softmax_cu_aa00b58821online_softmax_kernelILi256EEEvPKfPfi' for 'sm_89'
+  ptxas info    : Function properties for _ZN43_GLOBAL__N__7a247176_10_softmax_cu_aa00b58821online_softmax_kernelILi256EEEvPKfPfi
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 24 registers, 256 bytes smem, 372 bytes cmem[0]
+  [3/4] /usr/local/cuda/bin/nvcc --generate-dependencies-with-compile --dependency-output /tmp/tmprpqb7zic.build-temp/csrc/rmsnorm.o.d -I/root/fk/lib/python3.10/site-packages/torch/include -I/root/fk/lib/python3.10/site-packages/torch/include/torch/csrc/api/include -I/root/fk/lib/python3.10/site-packages/torch/include/TH -I/root/fk/lib/python3.10/site-packages/torch/include/THC -I/usr/local/cuda/include -I/root/fk/include -I/usr/include/python3.10 -c -c /root/fused-llm-kernels/csrc/rmsnorm.cu -o /tmp/tmprpqb7zic.build-temp/csrc/rmsnorm.o -D__CUDA_NO_HALF_OPERATORS__ -D__CUDA_NO_HALF_CONVERSIONS__ -D__CUDA_NO_BFLOAT16_CONVERSIONS__ -D__CUDA_NO_HALF2_OPERATORS__ --expt-relaxed-constexpr --compiler-options ''"'"'-fPIC'"'"'' -O3 -lineinfo -Xptxas -v -DTORCH_API_INCLUDE_EXTENSION_H '-DPYBIND11_COMPILER_TYPE="_gcc"' '-DPYBIND11_STDLIB="_libstdcpp"' '-DPYBIND11_BUILD_ABI="_cxxabi1011"' -DTORCH_EXTENSION_NAME=_C -D_GLIBCXX_USE_CXX11_ABI=0 -gencode=arch=compute_89,code=sm_89 -std=c++17
+  ptxas info    : 3 bytes gmem, 24 bytes cmem[4]
+  ptxas info    : Compiling entry function '_ZN43_GLOBAL__N__41aa25f5_10_rmsnorm_cu_2430306921rmsnorm_scalar_kernelILi256ELb1EEEvPKfPfS2_S3_if' for 'sm_89'
+  ptxas info    : Function properties for _ZN43_GLOBAL__N__41aa25f5_10_rmsnorm_cu_2430306921rmsnorm_scalar_kernelILi256ELb1EEEvPKfPfS2_S3_if
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 26 registers, 128 bytes smem, 392 bytes cmem[0]
+  ptxas info    : Compiling entry function '_ZN43_GLOBAL__N__41aa25f5_10_rmsnorm_cu_2430306919rmsnorm_vec4_kernelILi256ELb1EEEvPKfPfS2_S3_if' for 'sm_89'
+  ptxas info    : Function properties for _ZN43_GLOBAL__N__41aa25f5_10_rmsnorm_cu_2430306919rmsnorm_vec4_kernelILi256ELb1EEEvPKfPfS2_S3_if
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 40 registers, 128 bytes smem, 392 bytes cmem[0]
+  ptxas info    : Compiling entry function '_ZN43_GLOBAL__N__41aa25f5_10_rmsnorm_cu_2430306921rmsnorm_scalar_kernelILi256ELb0EEEvPKfPfS2_S3_if' for 'sm_89'
+  ptxas info    : Function properties for _ZN43_GLOBAL__N__41aa25f5_10_rmsnorm_cu_2430306921rmsnorm_scalar_kernelILi256ELb0EEEvPKfPfS2_S3_if
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 39 registers, 128 bytes smem, 392 bytes cmem[0]
+  ptxas info    : Compiling entry function '_ZN43_GLOBAL__N__41aa25f5_10_rmsnorm_cu_2430306919rmsnorm_vec4_kernelILi256ELb0EEEvPKfPfS2_S3_if' for 'sm_89'
+  ptxas info    : Function properties for _ZN43_GLOBAL__N__41aa25f5_10_rmsnorm_cu_2430306919rmsnorm_vec4_kernelILi256ELb0EEEvPKfPfS2_S3_if
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 40 registers, 128 bytes smem, 392 bytes cmem[0]
+  [4/4] /usr/local/cuda/bin/nvcc --generate-dependencies-with-compile --dependency-output /tmp/tmprpqb7zic.build-temp/csrc/attention.o.d -I/root/fk/lib/python3.10/site-packages/torch/include -I/root/fk/lib/python3.10/site-packages/torch/include/torch/csrc/api/include -I/root/fk/lib/python3.10/site-packages/torch/include/TH -I/root/fk/lib/python3.10/site-packages/torch/include/THC -I/usr/local/cuda/include -I/root/fk/include -I/usr/include/python3.10 -c -c /root/fused-llm-kernels/csrc/attention.cu -o /tmp/tmprpqb7zic.build-temp/csrc/attention.o -D__CUDA_NO_HALF_OPERATORS__ -D__CUDA_NO_HALF_CONVERSIONS__ -D__CUDA_NO_BFLOAT16_CONVERSIONS__ -D__CUDA_NO_HALF2_OPERATORS__ --expt-relaxed-constexpr --compiler-options ''"'"'-fPIC'"'"'' -O3 -lineinfo -Xptxas -v -DTORCH_API_INCLUDE_EXTENSION_H '-DPYBIND11_COMPILER_TYPE="_gcc"' '-DPYBIND11_STDLIB="_libstdcpp"' '-DPYBIND11_BUILD_ABI="_cxxabi1011"' -DTORCH_EXTENSION_NAME=_C -D_GLIBCXX_USE_CXX11_ABI=0 -gencode=arch=compute_89,code=sm_89 -std=c++17
+  ptxas info    : 3 bytes gmem, 24 bytes cmem[4]
+  ptxas info    : Compiling entry function '_ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b417flash_attn_fwd_v2ILi32ELi64EEEvPKfS2_S2_Pfifb' for 'sm_89'
+  ptxas info    : Function properties for _ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b417flash_attn_fwd_v2ILi32ELi64EEEvPKfS2_S2_Pfifb
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 224 registers, 16384 bytes smem, 393 bytes cmem[0]
+  ptxas info    : Compiling entry function '_ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b417flash_attn_fwd_v2ILi32ELi16EEEvPKfS2_S2_Pfifb' for 'sm_89'
+  ptxas info    : Function properties for _ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b417flash_attn_fwd_v2ILi32ELi16EEEvPKfS2_S2_Pfifb
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 128 registers, 4096 bytes smem, 393 bytes cmem[0]
+  ptxas info    : Compiling entry function '_ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b417flash_attn_fwd_v1ILi32ELi32EEEvPKfS2_S2_Pfifb' for 'sm_89'
+  ptxas info    : Function properties for _ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b417flash_attn_fwd_v1ILi32ELi32EEEvPKfS2_S2_Pfifb
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 103 registers, 8192 bytes smem, 393 bytes cmem[0]
+  ptxas info    : Compiling entry function '_ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b425flash_attn_fwd_v2_fastexpILi32ELi32EEEvPKfS2_S2_Pfifb' for 'sm_89'
+  ptxas info    : Function properties for _ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b425flash_attn_fwd_v2_fastexpILi32ELi32EEEvPKfS2_S2_Pfifb
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 152 registers, 8192 bytes smem, 393 bytes cmem[0]
+  ptxas info    : Compiling entry function '_ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b417flash_attn_fwd_v2ILi64ELi64EEEvPKfS2_S2_Pfifb' for 'sm_89'
+  ptxas info    : Function properties for _ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b417flash_attn_fwd_v2ILi64ELi64EEEvPKfS2_S2_Pfifb
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 245 registers, 32768 bytes smem, 393 bytes cmem[0]
+  ptxas info    : Compiling entry function '_ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b417flash_attn_fwd_v2ILi64ELi16EEEvPKfS2_S2_Pfifb' for 'sm_89'
+  ptxas info    : Function properties for _ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b417flash_attn_fwd_v2ILi64ELi16EEEvPKfS2_S2_Pfifb
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 188 registers, 8192 bytes smem, 393 bytes cmem[0]
+  ptxas info    : Compiling entry function '_ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b417flash_attn_fwd_v1ILi64ELi32EEEvPKfS2_S2_Pfifb' for 'sm_89'
+  ptxas info    : Function properties for _ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b417flash_attn_fwd_v1ILi64ELi32EEEvPKfS2_S2_Pfifb
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 158 registers, 16384 bytes smem, 393 bytes cmem[0]
+  ptxas info    : Compiling entry function '_ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b425flash_attn_fwd_v2_fastexpILi64ELi32EEEvPKfS2_S2_Pfifb' for 'sm_89'
+  ptxas info    : Function properties for _ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b425flash_attn_fwd_v2_fastexpILi64ELi32EEEvPKfS2_S2_Pfifb
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 237 registers, 16384 bytes smem, 393 bytes cmem[0]
+  ptxas info    : Compiling entry function '_ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b417flash_attn_fwd_v3ILi32ELi32EEEvPKfS2_S2_Pfifb' for 'sm_89'
+  ptxas info    : Function properties for _ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b417flash_attn_fwd_v3ILi32ELi32EEEvPKfS2_S2_Pfifb
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 152 registers, 16640 bytes smem, 393 bytes cmem[0]
+  ptxas info    : Compiling entry function '_ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b417flash_attn_fwd_v2ILi32ELi32EEEvPKfS2_S2_Pfifb' for 'sm_89'
+  ptxas info    : Function properties for _ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b417flash_attn_fwd_v2ILi32ELi32EEEvPKfS2_S2_Pfifb
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 154 registers, 8192 bytes smem, 393 bytes cmem[0]
+  ptxas info    : Compiling entry function '_ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b417flash_attn_fwd_v1ILi32ELi64EEEvPKfS2_S2_Pfifb' for 'sm_89'
+  ptxas info    : Function properties for _ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b417flash_attn_fwd_v1ILi32ELi64EEEvPKfS2_S2_Pfifb
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 94 registers, 16384 bytes smem, 393 bytes cmem[0]
+  ptxas info    : Compiling entry function '_ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b417flash_attn_fwd_v3ILi64ELi32EEEvPKfS2_S2_Pfifb' for 'sm_89'
+  ptxas info    : Function properties for _ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b417flash_attn_fwd_v3ILi64ELi32EEEvPKfS2_S2_Pfifb
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 239 registers, 33024 bytes smem, 393 bytes cmem[0]
+  ptxas info    : Compiling entry function '_ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b417flash_attn_fwd_v2ILi64ELi32EEEvPKfS2_S2_Pfifb' for 'sm_89'
+  ptxas info    : Function properties for _ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b417flash_attn_fwd_v2ILi64ELi32EEEvPKfS2_S2_Pfifb
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 239 registers, 16384 bytes smem, 393 bytes cmem[0]
+  ptxas info    : Compiling entry function '_ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b417flash_attn_fwd_v1ILi64ELi64EEEvPKfS2_S2_Pfifb' for 'sm_89'
+  ptxas info    : Function properties for _ZN45_GLOBAL__N__00e6701c_12_attention_cu_946a96b417flash_attn_fwd_v1ILi64ELi64EEEvPKfS2_S2_Pfifb
+      0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+  ptxas info    : Used 158 registers, 32768 bytes smem, 393 bytes cmem[0]
+  x86_64-linux-gnu-g++ -Wno-unused-result -Wsign-compare -DNDEBUG -g -fwrapv -O2 -Wall -g -fstack-protector-strong -Wformat -Werror=format-security -g -fwrapv -O2 -shared -Wl,-O1 -Wl,-Bsymbolic-functions /tmp/tmprpqb7zic.build-temp/csrc/attention.o /tmp/tmprpqb7zic.build-temp/csrc/bindings.o /tmp/tmprpqb7zic.build-temp/csrc/rmsnorm.o /tmp/tmprpqb7zic.build-temp/csrc/softmax.o -L/root/fk/lib/python3.10/site-packages/torch/lib -L/usr/local/cuda/lib64 -L/usr/lib/x86_64-linux-gnu -lc10 -ltorch -ltorch_cpu -ltorch_python -lcudart -lc10_cuda -ltorch_cuda -o /tmp/tmpqxb2foyl.build-lib/fused_kernels/_C.cpython-310-x86_64-linux-gnu.so
+  copying /tmp/tmpqxb2foyl.build-lib/fused_kernels/_C.cpython-310-x86_64-linux-gnu.so -> fused_kernels
+  Editable install will be performed using a meta path finder.
+
+  Options like `package-data`, `include/exclude-package-data` or
+  `packages.find.exclude/include` may have no effect.
+
+  adding '__editable___fused_kernels_0_1_0_finder.py'
+  adding '__editable__.fused_kernels-0.1.0.pth'
+  creating '/tmp/pip-ephem-wheel-cache-fn8az3db/wheels/5d/d0/f9/8142004a00294881a059e25552365ab42e9e630f19d1f90985/tmp6mcp4atc/.tmp-a9szk59f/fused_kernels-0.1.0-0.editable-cp310-cp310-linux_x86_64.whl' and adding '/tmp/tmp3lw7p_k5fused_kernels-0.1.0-0.editable-cp310-cp310-linux_x86_64.whl' to it
+  adding 'fused_kernels-0.1.0.dist-info/licenses/LICENSE'
+  adding 'fused_kernels-0.1.0.dist-info/METADATA'
+  adding 'fused_kernels-0.1.0.dist-info/WHEEL'
+  adding 'fused_kernels-0.1.0.dist-info/top_level.txt'
+  adding 'fused_kernels-0.1.0.dist-info/RECORD'
+  Building editable for fused_kernels (pyproject.toml): finished with status 'done'
+  /root/fk/lib/python3.10/site-packages/torch/utils/cpp_extension.py:458: BuildBackendWarning: There are no x86_64-linux-gnu-g++ version bounds defined for CUDA version 12.4
+    warnings.warn(f'There are no {compiler_name} version bounds defined for CUDA version {cuda_str_version}')
+  /root/fk/lib/python3.10/site-packages/setuptools/command/editable_wheel.py:354: BuildBackendWarning: Editable installation.
+  !!
+  
+          ********************************************************************************
+          Please be careful with folders in your working directory with the same
+          name as your package as they may take precedence during imports.
+          ********************************************************************************
+  
+  !!
+    with strategy, WheelFile(wheel_path, "w") as wheel_obj:
+  Created wheel for fused_kernels: filename=fused_kernels-0.1.0-0.editable-cp310-cp310-linux_x86_64.whl size=3604 sha256=54523098dca4e4707f727b599638a4bbbd461c8e5342e84c04f52ef833abd5d5
+  Stored in directory: /tmp/pip-ephem-wheel-cache-fn8az3db/wheels/5d/d0/f9/8142004a00294881a059e25552365ab42e9e630f19d1f90985
+Successfully built fused_kernels
+Installing collected packages: fused_kernels
+Successfully installed fused_kernels-0.1.0

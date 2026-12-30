@@ -1,0 +1,97 @@
+== memcheck serial --rows 7 --H 3000
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== memcheck serial --rows 3 --H 100
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== memcheck kahan --rows 7 --H 3000
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== memcheck kahan --rows 3 --H 100
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== memcheck pairwise --rows 7 --H 3000
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== memcheck pairwise --rows 3 --H 100
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== memcheck fp64 --rows 7 --H 3000
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== memcheck fp64 --rows 3 --H 100
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== racecheck serial --rows 7 --H 3000
+========= COMPUTE-SANITIZER
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+== racecheck serial --rows 3 --H 100
+========= COMPUTE-SANITIZER
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+== racecheck kahan --rows 7 --H 3000
+========= COMPUTE-SANITIZER
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+== racecheck kahan --rows 3 --H 100
+========= COMPUTE-SANITIZER
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+== racecheck pairwise --rows 7 --H 3000
+========= COMPUTE-SANITIZER
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+== racecheck pairwise --rows 3 --H 100
+========= COMPUTE-SANITIZER
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+== racecheck fp64 --rows 7 --H 3000
+========= COMPUTE-SANITIZER
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+== racecheck fp64 --rows 3 --H 100
+========= COMPUTE-SANITIZER
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+== synccheck serial --rows 7 --H 3000
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== synccheck serial --rows 3 --H 100
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== synccheck kahan --rows 7 --H 3000
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== synccheck kahan --rows 3 --H 100
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== synccheck pairwise --rows 7 --H 3000
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== synccheck pairwise --rows 3 --H 100
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== synccheck fp64 --rows 7 --H 3000
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== synccheck fp64 --rows 3 --H 100
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== initcheck serial --rows 7 --H 3000
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== initcheck serial --rows 3 --H 100
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== initcheck kahan --rows 7 --H 3000
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== initcheck kahan --rows 3 --H 100
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== initcheck pairwise --rows 7 --H 3000
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== initcheck pairwise --rows 3 --H 100
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== initcheck fp64 --rows 7 --H 3000
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== initcheck fp64 --rows 3 --H 100
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+variants: all clean
