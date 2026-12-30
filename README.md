@@ -146,7 +146,8 @@ attention BH 32, N 1,024 takes 310 ms (743× slower than v2).
 - `pytest`: **261 passed** (216 CUDA tests + 45 NumPy-port tests), unchanged tolerances. With the follow-up
   tests added (kernel variants, attention at N = 4,096, the RMSNorm overflow limit): **466 passed** on the VM.
 - `scripts/sanitize.sh`: **24/24 clean** (memcheck, racecheck and synccheck on every kernel, at shapes that hit
-  tile edges). With initcheck and the new variants added: **52/52 clean** on the VM.
+  tile edges). With initcheck and the new variants added: **52/52 clean** on the VM. With the accuracy-study variants: **594 passed** and the
+  variants **24/24 clean** under all four tools (third VM run, `logs/acc_run/`).
 - Racecheck found one real race in the first run, in the block reduction (`blockReduce` in `common.cuh` and
   `blockReduceMS` in `softmax.cu`). Every warp read the per-warp partials while thread 0 could already be
   overwriting `sm[0]` with the final result. The values read by warps 1–7 were thrown away, so outputs were never
@@ -197,6 +198,59 @@ every timed run; `results/cold_vs_warm.md` compares warm and cold (these two run
 baselines are not comparable with the table above).
 
 ![predicted vs measured](results/perf_model.png)
+
+### Long-row softmax accuracy
+
+**Hypothesis.** On long rows our softmax was 2–6× less accurate than PyTorch's (F3). Each of the 256 threads in
+a row's block adds its share of the terms one after another in float32: 32 adds at 8K columns, 1,024 at 256K. I
+suspected that this serial sum, not the 8-level tree that merges the threads, was where the error came from. The
+3-pass kernel has the same serial sum and showed the same error, which fit.
+
+**Method.** I added three variants of the online kernel that change only how each thread sums
+(`fk.softmax_variant`). Everything else is shared, so any change in error comes from the sum:
+- **Kahan:** a compensated float sum, in the Neumaier form. When the running max grows, the compensation is
+  rescaled together with the sum.
+- **Pairwise:** chunks of 8, then a binary tree.
+- **fp64:** the sum accumulated in a double.
+
+`bench/softmax_accuracy.py` measures 4K–256K columns, 64 rows, 3 input distributions and 5 seeds against a
+float64 reference, plus timing (`results/softmax_accuracy.csv`).
+
+Run conditions: RTX 4090 VM, CUDA 12.4, PyTorch 2.6. All 594 tests pass, and compute-sanitizer is clean on every
+variant (24/24). No variant spills to local memory; registers per thread are 24 for serial, Kahan and fp64, and
+40 for pairwise.
+
+Worst case over 5 seeds at 262,144 columns, inputs 5 · N(0, 1):
+
+| | serial (current) | Kahan | fp64 | pairwise | PyTorch |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| row-sum error \|Σy − 1\| | 2.06e-6 | 2.41e-7 | 2.41e-7 | 3.23e-7 | 5.78e-7 |
+| max absolute error | 1.16e-6 | 2.31e-7 | 2.31e-7 | 2.05e-7 | 3.06e-7 |
+| max relative error | 4.10e-6 | 2.28e-6 | 2.28e-6 | 2.38e-6 | 2.63e-6 |
+| time (ms, 512 rows) and ratio to serial | 1.848 | 1.848 (1.00×) | 1.859 (1.01×) | 1.851 (1.00×) | 2.270 |
+
+![softmax error vs row length](results/softmax_accuracy.png)
+
+**What it shows.**
+- **The hypothesis holds for spread-out inputs.** With 5 · N(0, 1) inputs, serial's row-sum error grows from
+  2.9e-7 at 4K columns to 2.06e-6 at 256K. Kahan and fp64 stay between 1.7e-7 and 2.8e-7 at every length: 8.5×
+  better than serial at 256K, and 2.4× better than PyTorch there.
+- **Kahan and fp64 give identical errors** in all 105 accuracy cases. Once the per-thread sum is exact enough,
+  the error left comes from the shared parts: the float tree, the division and `expf`.
+- **Relative error has a floor the sum can't fix.** All variants stay at about 2.2e-6, already reached at 4K
+  columns. That floor comes from rounding `x − m` before `expf` on the smallest outputs (the prediction written
+  into the harness before measuring).
+- **On uniform inputs nothing changes.** Every variant sits at about 1.9e-7 row-sum error, and PyTorch at about
+  9e-8, 2× better even at 4K columns, where each thread adds only 16 terms. So that gap does not come from the
+  per-thread sum. Not investigated; the likely suspects are the output stage or `expf`.
+- **No speed cost.** Every variant is within 0.96–1.01× of serial at every length. These long rows are
+  memory-bound, so the extra adds (and the fp64 unit) are hidden behind DRAM.
+
+**Default.** I recommend Kahan as the softmax default: the same accuracy as fp64, the same 24 registers as
+serial, no measured cost, and it doesn't depend on fp64 throughput. That is only 1/64 of the fp32 rate on
+GeForce cards, which this memory-bound case hides but a compute-heavier kernel would not. `fk.softmax` still
+runs the serial loop for now, so every earlier benchmark in this README stays valid. Switching it is a
+one-line change in `softmax_impl`.
 
 ## How this applies to FFT convolution
 
