@@ -7,6 +7,9 @@
 //
 // softmax3_kernel: the classic three-pass version (max, sum, write), kept as an ablation baseline.
 //
+// fk.softmax launches online_softmax_acc_kernel<.., kKahan> (below): the same algorithm with a compensated
+// per-thread sum, chosen after the long-row accuracy study. online_softmax_kernel is the original serial version.
+//
 // Why subtract the max at all: softmax(x) = exp(x_i) / sum_j exp(x_j) is unchanged if you subtract the same
 // constant from every x. fp32 exp overflows to inf for inputs above about 88, so exp(1000) would give inf/inf =
 // NaN. Subtracting the row max makes every exponent <= 0, so every exp is in (0, 1] and nothing overflows.
@@ -243,7 +246,8 @@ online_softmax_acc_kernel(const float* __restrict__ x, float* __restrict__ y, in
     float* yr = y + (size_t)blockIdx.x * cols;
     MS acc{-INFINITY, 0.f};
     if constexpr (ACC == kSerial) {
-        // Exactly the loop of online_softmax_kernel, so SERIAL is bit-identical to fk.softmax (a test checks it).
+        // Exactly the loop of online_softmax_kernel, so SERIAL is bit-identical to the original fk.softmax
+        // (checked on the GPU before the default switched to KAHAN).
         for (int i = threadIdx.x; i < cols; i += BLOCK) {
             const float v = xr[i];
             if (v == -INFINITY) continue;
@@ -299,8 +303,8 @@ torch::Tensor softmax_impl(torch::Tensor x, bool online) {
     if (rows == 0) return y;
     TORCH_CHECK(rows <= INT32_MAX, "too many rows");
     auto stream = at::cuda::getCurrentCUDAStream();
-    if (online)
-        online_softmax_kernel<kBlock><<<(unsigned)rows, kBlock, 0, stream>>>(x.data_ptr<float>(), y.data_ptr<float>(), cols);
+    if (online)  // default: Kahan per-thread sum (accuracy study: 8.5x lower long-row error than serial, same speed)
+        online_softmax_acc_kernel<kBlock, kKahan><<<(unsigned)rows, kBlock, 0, stream>>>(x.data_ptr<float>(), y.data_ptr<float>(), cols);
     else
         softmax3_kernel<kBlock><<<(unsigned)rows, kBlock, 0, stream>>>(x.data_ptr<float>(), y.data_ptr<float>(), cols);
     CUDA_CHECK(cudaGetLastError());

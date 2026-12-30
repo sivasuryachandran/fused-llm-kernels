@@ -147,7 +147,8 @@ attention BH 32, N 1,024 takes 310 ms (743× slower than v2).
   tests added (kernel variants, attention at N = 4,096, the RMSNorm overflow limit): **466 passed** on the VM.
 - `scripts/sanitize.sh`: **24/24 clean** (memcheck, racecheck and synccheck on every kernel, at shapes that hit
   tile edges). With initcheck and the new variants added: **52/52 clean** on the VM. With the accuracy-study variants: **594 passed** and the
-  variants **24/24 clean** under all four tools (third VM run, `logs/acc_run/`).
+  variants **24/24 clean** under all four tools (third VM run, `logs/acc_run/`). After switching `fk.softmax` to
+  Kahan: **594 passed** and `scripts/sanitize.sh` **72/72 clean** (`logs/kahan_default/`).
 - Racecheck found one real race in the first run, in the block reduction (`blockReduce` in `common.cuh` and
   `blockReduceMS` in `softmax.cu`). Every warp read the per-warp partials while thread 0 could already be
   overwriting `sm[0]` with the final result. The values read by warps 1–7 were thrown away, so outputs were never
@@ -246,11 +247,19 @@ Worst case over 5 seeds at 262,144 columns, inputs 5 · N(0, 1):
 - **No speed cost.** Every variant is within 0.96–1.01× of serial at every length. These long rows are
   memory-bound, so the extra adds (and the fp64 unit) are hidden behind DRAM.
 
-**Default.** I recommend Kahan as the softmax default: the same accuracy as fp64, the same 24 registers as
-serial, no measured cost, and it doesn't depend on fp64 throughput. That is only 1/64 of the fp32 rate on
-GeForce cards, which this memory-bound case hides but a compute-heavier kernel would not. `fk.softmax` still
-runs the serial loop for now, so every earlier benchmark in this README stays valid. Switching it is a
-one-line change in `softmax_impl`.
+**Default: Kahan.** `fk.softmax` now uses the Kahan sum. It has the same accuracy as fp64, the same 24
+registers as serial, and no measured cost. Unlike fp64, it doesn't depend on fp64 throughput, which is only
+1/64 of the fp32 rate on GeForce cards: this memory-bound case hides that cost, but a compute-heavier kernel
+would not. Pairwise was slightly less accurate and needs 40 registers. The benchmark, Nsight and roofline
+numbers earlier in this README were measured with the serial loop. The timings above show the two run at the
+same speed (0.96–1.01×), but those earlier runs were not repeated.
+
+**Still not fixed, and in one case not explained:**
+- **Maximum relative error stays at about 2.2e-6** for every variant, including fp64. It comes from rounding
+  `x − m` before `expf` on the smallest outputs, not from the sum, so a better accumulator can't remove it.
+- **On uniform inputs, PyTorch is still about 2× more accurate** (row-sum error about 9e-8 vs 1.9e-7), even at
+  4K columns, where each thread adds only 16 terms. The per-thread sum is not the cause, since no variant
+  changes it. I haven't found the cause; the output stage and `expf` are the suspects I haven't tested.
 
 ## How this applies to FFT convolution
 
@@ -425,10 +434,11 @@ improvement from each version. It does not beat FlashAttention.
 fp32 only; head dim 32 or 64; self-attention (Nq = Nk) for causal; no backward pass. RMSNorm overflows once Σh²
 exceeds the fp32 range, the same as a naive fp32 implementation: measured at about 6e17 when every entry of a
 896-wide row is that large, and about 1.8e19 for a single large entry (`results/rmsnorm_overflow.md`). Past that
-the output row is all zeros, not inf or NaN, so the failure is silent. On very long rows our softmax
-error reaches 1.1–1.4e-6 (98K–262K columns), over the 1e-6 bound used for shorter rows. That is float32
-rounding in our per-thread sums; PyTorch's GPU softmax stays under 4e-7 on the same rows, so it is avoidable
-(`results/gap_findings.md`, G1 and F3).
+the output row is all zeros, not inf or NaN, so the failure is silent. On very long rows the original
+softmax's error reached 1.1–1.4e-6 (98K–262K columns), from float32 rounding in the per-thread sums (G1 and F3).
+The Kahan default fixes that for spread-out inputs ("Long-row softmax accuracy"). Two limits remain: a
+maximum relative error of about 2.2e-6 from rounding before `expf`, and a 2× gap to PyTorch on uniform inputs
+whose cause I haven't found.
 
 Measured in the follow-up run (`results/gap_findings.md`, PyTorch 2.6 VM):
 - **Run-to-run spread:** three full benchmark runs agree within 4.8% at every shape, and within 1.3% above

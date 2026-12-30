@@ -62,11 +62,12 @@ def check(y, x, variant):
 
 @pytest.mark.parametrize("cols", COLS)
 @pytest.mark.parametrize("rows", [1, 7, 64])
-def test_serial_is_bit_identical_to_softmax(fk, rows, cols):
-    # SERIAL runs the original loop code, so any difference means the template changed the baseline.
+def test_softmax_default_is_kahan(fk, rows, cols):
+    # fk.softmax launches the KAHAN instantiation since the accuracy study; any difference means the default changed.
+    # (Before the switch this test checked that SERIAL was bit-identical to fk.softmax, and it passed on the GPU.)
     g = torch.Generator(device="cuda").manual_seed(rows * 131 + cols)
     x = 5 * torch.randn(rows, cols, device="cuda", generator=g)
-    assert torch.equal(fk.softmax_variant(x, "serial"), fk.softmax(x))
+    assert torch.equal(fk.softmax_variant(x, "kahan"), fk.softmax(x))
 
 
 @pytest.mark.parametrize("variant", VARIANTS)

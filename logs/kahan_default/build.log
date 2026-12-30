@@ -1,0 +1,83 @@
+Using pip 26.3.1 from /root/fk/lib/python3.10/site-packages/pip (python 3.10)
+Obtaining file:///root/fused-llm-kernels
+  Checking if build backend supports build_editable: started
+  Running command Checking if build backend supports build_editable
+  Checking if build backend supports build_editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Running command Preparing editable metadata (pyproject.toml)
+  running dist_info
+  creating /tmp/pip-modern-metadata-a5_w1mbg/fused_kernels.egg-info
+  writing /tmp/pip-modern-metadata-a5_w1mbg/fused_kernels.egg-info/PKG-INFO
+  writing dependency_links to /tmp/pip-modern-metadata-a5_w1mbg/fused_kernels.egg-info/dependency_links.txt
+  writing top-level names to /tmp/pip-modern-metadata-a5_w1mbg/fused_kernels.egg-info/top_level.txt
+  writing manifest file '/tmp/pip-modern-metadata-a5_w1mbg/fused_kernels.egg-info/SOURCES.txt'
+  reading manifest file '/tmp/pip-modern-metadata-a5_w1mbg/fused_kernels.egg-info/SOURCES.txt'
+  adding license file 'LICENSE'
+  writing manifest file '/tmp/pip-modern-metadata-a5_w1mbg/fused_kernels.egg-info/SOURCES.txt'
+  creating '/tmp/pip-modern-metadata-a5_w1mbg/fused_kernels-0.1.0.dist-info'
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: fused_kernels
+  Building editable for fused_kernels (pyproject.toml): started
+  Running command Building editable for fused_kernels (pyproject.toml)
+  running editable_wheel
+  creating /tmp/pip-ephem-wheel-cache-weuy8eyb/wheels/5d/d0/f9/8142004a00294881a059e25552365ab42e9e630f19d1f90985/tmp85bax1es/.tmp-ehnvx6s2/fused_kernels.egg-info
+  writing /tmp/pip-ephem-wheel-cache-weuy8eyb/wheels/5d/d0/f9/8142004a00294881a059e25552365ab42e9e630f19d1f90985/tmp85bax1es/.tmp-ehnvx6s2/fused_kernels.egg-info/PKG-INFO
+  writing dependency_links to /tmp/pip-ephem-wheel-cache-weuy8eyb/wheels/5d/d0/f9/8142004a00294881a059e25552365ab42e9e630f19d1f90985/tmp85bax1es/.tmp-ehnvx6s2/fused_kernels.egg-info/dependency_links.txt
+  writing top-level names to /tmp/pip-ephem-wheel-cache-weuy8eyb/wheels/5d/d0/f9/8142004a00294881a059e25552365ab42e9e630f19d1f90985/tmp85bax1es/.tmp-ehnvx6s2/fused_kernels.egg-info/top_level.txt
+  writing manifest file '/tmp/pip-ephem-wheel-cache-weuy8eyb/wheels/5d/d0/f9/8142004a00294881a059e25552365ab42e9e630f19d1f90985/tmp85bax1es/.tmp-ehnvx6s2/fused_kernels.egg-info/SOURCES.txt'
+  reading manifest file '/tmp/pip-ephem-wheel-cache-weuy8eyb/wheels/5d/d0/f9/8142004a00294881a059e25552365ab42e9e630f19d1f90985/tmp85bax1es/.tmp-ehnvx6s2/fused_kernels.egg-info/SOURCES.txt'
+  adding license file 'LICENSE'
+  writing manifest file '/tmp/pip-ephem-wheel-cache-weuy8eyb/wheels/5d/d0/f9/8142004a00294881a059e25552365ab42e9e630f19d1f90985/tmp85bax1es/.tmp-ehnvx6s2/fused_kernels.egg-info/SOURCES.txt'
+  creating '/tmp/pip-ephem-wheel-cache-weuy8eyb/wheels/5d/d0/f9/8142004a00294881a059e25552365ab42e9e630f19d1f90985/tmp85bax1es/.tmp-ehnvx6s2/fused_kernels-0.1.0.dist-info'
+  creating /tmp/pip-ephem-wheel-cache-weuy8eyb/wheels/5d/d0/f9/8142004a00294881a059e25552365ab42e9e630f19d1f90985/tmp85bax1es/.tmp-ehnvx6s2/fused_kernels-0.1.0.dist-info/WHEEL
+  running build_py
+  running build_ext
+  building 'fused_kernels._C' extension
+  Emitting ninja build file /tmp/tmptm2wgfcy.build-temp/build.ninja...
+  Compiling objects...
+  Allowing ninja to set a default number of workers... (overridable by setting the environment variable MAX_JOBS=N)
+  [1/4] c++ -MMD -MF /tmp/tmptm2wgfcy.build-temp/csrc/bindings.o.d -Wno-unused-result -Wsign-compare -DNDEBUG -g -fwrapv -O2 -Wall -g -fstack-protector-strong -Wformat -Werror=format-security -g -fwrapv -O2 -fPIC -I/root/fk/lib/python3.10/site-packages/torch/include -I/root/fk/lib/python3.10/site-packages/torch/include/torch/csrc/api/include -I/root/fk/lib/python3.10/site-packages/torch/include/TH -I/root/fk/lib/python3.10/site-packages/torch/include/THC -I/usr/local/cuda/include -I/root/fk/include -I/usr/include/python3.10 -c -c /root/fused-llm-kernels/csrc/bindings.cpp -o /tmp/tmptm2wgfcy.build-temp/csrc/bindings.o -O3 -DTORCH_API_INCLUDE_EXTENSION_H '-DPYBIND11_COMPILER_TYPE="_gcc"' '-DPYBIND11_STDLIB="_libstdcpp"' '-DPYBIND11_BUILD_ABI="_cxxabi1011"' -DTORCH_EXTENSION_NAME=_C -D_GLIBCXX_USE_CXX11_ABI=0 -std=c++17
+  [2/4] /usr/local/cuda/bin/nvcc --generate-dependencies-with-compile --dependency-output /tmp/tmptm2wgfcy.build-temp/csrc/rmsnorm.o.d -I/root/fk/lib/python3.10/site-packages/torch/include -I/root/fk/lib/python3.10/site-packages/torch/include/torch/csrc/api/include -I/root/fk/lib/python3.10/site-packages/torch/include/TH -I/root/fk/lib/python3.10/site-packages/torch/include/THC -I/usr/local/cuda/include -I/root/fk/include -I/usr/include/python3.10 -c -c /root/fused-llm-kernels/csrc/rmsnorm.cu -o /tmp/tmptm2wgfcy.build-temp/csrc/rmsnorm.o -D__CUDA_NO_HALF_OPERATORS__ -D__CUDA_NO_HALF_CONVERSIONS__ -D__CUDA_NO_BFLOAT16_CONVERSIONS__ -D__CUDA_NO_HALF2_OPERATORS__ --expt-relaxed-constexpr --compiler-options ''"'"'-fPIC'"'"'' -O3 -lineinfo -DTORCH_API_INCLUDE_EXTENSION_H '-DPYBIND11_COMPILER_TYPE="_gcc"' '-DPYBIND11_STDLIB="_libstdcpp"' '-DPYBIND11_BUILD_ABI="_cxxabi1011"' -DTORCH_EXTENSION_NAME=_C -D_GLIBCXX_USE_CXX11_ABI=0 -gencode=arch=compute_89,code=sm_89 -std=c++17
+  [3/4] /usr/local/cuda/bin/nvcc --generate-dependencies-with-compile --dependency-output /tmp/tmptm2wgfcy.build-temp/csrc/softmax.o.d -I/root/fk/lib/python3.10/site-packages/torch/include -I/root/fk/lib/python3.10/site-packages/torch/include/torch/csrc/api/include -I/root/fk/lib/python3.10/site-packages/torch/include/TH -I/root/fk/lib/python3.10/site-packages/torch/include/THC -I/usr/local/cuda/include -I/root/fk/include -I/usr/include/python3.10 -c -c /root/fused-llm-kernels/csrc/softmax.cu -o /tmp/tmptm2wgfcy.build-temp/csrc/softmax.o -D__CUDA_NO_HALF_OPERATORS__ -D__CUDA_NO_HALF_CONVERSIONS__ -D__CUDA_NO_BFLOAT16_CONVERSIONS__ -D__CUDA_NO_HALF2_OPERATORS__ --expt-relaxed-constexpr --compiler-options ''"'"'-fPIC'"'"'' -O3 -lineinfo -DTORCH_API_INCLUDE_EXTENSION_H '-DPYBIND11_COMPILER_TYPE="_gcc"' '-DPYBIND11_STDLIB="_libstdcpp"' '-DPYBIND11_BUILD_ABI="_cxxabi1011"' -DTORCH_EXTENSION_NAME=_C -D_GLIBCXX_USE_CXX11_ABI=0 -gencode=arch=compute_89,code=sm_89 -std=c++17
+  [4/4] /usr/local/cuda/bin/nvcc --generate-dependencies-with-compile --dependency-output /tmp/tmptm2wgfcy.build-temp/csrc/attention.o.d -I/root/fk/lib/python3.10/site-packages/torch/include -I/root/fk/lib/python3.10/site-packages/torch/include/torch/csrc/api/include -I/root/fk/lib/python3.10/site-packages/torch/include/TH -I/root/fk/lib/python3.10/site-packages/torch/include/THC -I/usr/local/cuda/include -I/root/fk/include -I/usr/include/python3.10 -c -c /root/fused-llm-kernels/csrc/attention.cu -o /tmp/tmptm2wgfcy.build-temp/csrc/attention.o -D__CUDA_NO_HALF_OPERATORS__ -D__CUDA_NO_HALF_CONVERSIONS__ -D__CUDA_NO_BFLOAT16_CONVERSIONS__ -D__CUDA_NO_HALF2_OPERATORS__ --expt-relaxed-constexpr --compiler-options ''"'"'-fPIC'"'"'' -O3 -lineinfo -DTORCH_API_INCLUDE_EXTENSION_H '-DPYBIND11_COMPILER_TYPE="_gcc"' '-DPYBIND11_STDLIB="_libstdcpp"' '-DPYBIND11_BUILD_ABI="_cxxabi1011"' -DTORCH_EXTENSION_NAME=_C -D_GLIBCXX_USE_CXX11_ABI=0 -gencode=arch=compute_89,code=sm_89 -std=c++17
+  x86_64-linux-gnu-g++ -Wno-unused-result -Wsign-compare -DNDEBUG -g -fwrapv -O2 -Wall -g -fstack-protector-strong -Wformat -Werror=format-security -g -fwrapv -O2 -shared -Wl,-O1 -Wl,-Bsymbolic-functions /tmp/tmptm2wgfcy.build-temp/csrc/attention.o /tmp/tmptm2wgfcy.build-temp/csrc/bindings.o /tmp/tmptm2wgfcy.build-temp/csrc/rmsnorm.o /tmp/tmptm2wgfcy.build-temp/csrc/softmax.o -L/root/fk/lib/python3.10/site-packages/torch/lib -L/usr/local/cuda/lib64 -L/usr/lib/x86_64-linux-gnu -lc10 -ltorch -ltorch_cpu -ltorch_python -lcudart -lc10_cuda -ltorch_cuda -o /tmp/tmp325v3kzo.build-lib/fused_kernels/_C.cpython-310-x86_64-linux-gnu.so
+  copying /tmp/tmp325v3kzo.build-lib/fused_kernels/_C.cpython-310-x86_64-linux-gnu.so -> fused_kernels
+  Editable install will be performed using a meta path finder.
+
+  Options like `package-data`, `include/exclude-package-data` or
+  `packages.find.exclude/include` may have no effect.
+
+  adding '__editable___fused_kernels_0_1_0_finder.py'
+  adding '__editable__.fused_kernels-0.1.0.pth'
+  creating '/tmp/pip-ephem-wheel-cache-weuy8eyb/wheels/5d/d0/f9/8142004a00294881a059e25552365ab42e9e630f19d1f90985/tmp85bax1es/.tmp-ehnvx6s2/fused_kernels-0.1.0-0.editable-cp310-cp310-linux_x86_64.whl' and adding '/tmp/tmp4oir4zgsfused_kernels-0.1.0-0.editable-cp310-cp310-linux_x86_64.whl' to it
+  adding 'fused_kernels-0.1.0.dist-info/licenses/LICENSE'
+  adding 'fused_kernels-0.1.0.dist-info/METADATA'
+  adding 'fused_kernels-0.1.0.dist-info/WHEEL'
+  adding 'fused_kernels-0.1.0.dist-info/top_level.txt'
+  adding 'fused_kernels-0.1.0.dist-info/RECORD'
+  Building editable for fused_kernels (pyproject.toml): finished with status 'done'
+  /root/fk/lib/python3.10/site-packages/torch/utils/cpp_extension.py:458: BuildBackendWarning: There are no x86_64-linux-gnu-g++ version bounds defined for CUDA version 12.4
+    warnings.warn(f'There are no {compiler_name} version bounds defined for CUDA version {cuda_str_version}')
+  /root/fk/lib/python3.10/site-packages/setuptools/command/editable_wheel.py:354: BuildBackendWarning: Editable installation.
+  !!
+  
+          ********************************************************************************
+          Please be careful with folders in your working directory with the same
+          name as your package as they may take precedence during imports.
+          ********************************************************************************
+  
+  !!
+    with strategy, WheelFile(wheel_path, "w") as wheel_obj:
+  Created wheel for fused_kernels: filename=fused_kernels-0.1.0-0.editable-cp310-cp310-linux_x86_64.whl size=3604 sha256=dc4031e6a9ecd511e7f1f6cc96fa0e29812ffb851cef3cc152453b809864edec
+  Stored in directory: /tmp/pip-ephem-wheel-cache-weuy8eyb/wheels/5d/d0/f9/8142004a00294881a059e25552365ab42e9e630f19d1f90985
+Successfully built fused_kernels
+Installing collected packages: fused_kernels
+  Attempting uninstall: fused_kernels
+    Found existing installation: fused_kernels 0.1.0
+    Uninstalling fused_kernels-0.1.0:
+      Removing file or directory /root/fk/lib/python3.10/site-packages/__editable__.fused_kernels-0.1.0.pth
+      Removing file or directory /root/fk/lib/python3.10/site-packages/__editable___fused_kernels_0_1_0_finder.py
+      Removing file or directory /root/fk/lib/python3.10/site-packages/__pycache__/__editable___fused_kernels_0_1_0_finder.cpython-310.pyc
+      Removing file or directory /root/fk/lib/python3.10/site-packages/fused_kernels-0.1.0.dist-info/
+      Successfully uninstalled fused_kernels-0.1.0
+Successfully installed fused_kernels-0.1.0

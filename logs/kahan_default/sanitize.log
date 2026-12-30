@@ -1,0 +1,217 @@
+== memcheck --kernel rmsnorm --rows 7 --H 896
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== memcheck --kernel add_rmsnorm --rows 7 --H 6
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== memcheck --kernel softmax --rows 7 --H 1000
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== memcheck --kernel softmax3 --rows 7 --H 33
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== memcheck --kernel attention --version 1 --BH 2 --N 130
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== memcheck --kernel attention --version 2 --BH 2 --N 130
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== memcheck --kernel attention --version 3 --BH 2 --N 130
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== memcheck --kernel attention --version 3 --BH 2 --N 65 --D 32 --non-causal
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== memcheck --kernel softmax_1exp --rows 7 --H 1000
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== memcheck --kernel attention_variant --version 1 --bc 32 --BH 2 --N 130
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== memcheck --kernel attention_variant --version 2 --bc 16 --BH 2 --N 130
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== memcheck --kernel attention_variant --version 2 --bc 64 --BH 2 --N 130
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== memcheck --kernel attention_variant --version 2 --bc 32 --fastexp --BH 2 --N 130
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== memcheck --kernel softmax_variant --acc serial --rows 7 --H 3000
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== memcheck --kernel softmax_variant --acc kahan --rows 7 --H 3000
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== memcheck --kernel softmax_variant --acc pairwise --rows 7 --H 3000
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== memcheck --kernel softmax_variant --acc fp64 --rows 7 --H 3000
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== memcheck --kernel softmax_variant --acc pairwise --rows 3 --H 100
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== racecheck --kernel rmsnorm --rows 7 --H 896
+========= COMPUTE-SANITIZER
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+== racecheck --kernel add_rmsnorm --rows 7 --H 6
+========= COMPUTE-SANITIZER
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+== racecheck --kernel softmax --rows 7 --H 1000
+========= COMPUTE-SANITIZER
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+== racecheck --kernel softmax3 --rows 7 --H 33
+========= COMPUTE-SANITIZER
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+== racecheck --kernel attention --version 1 --BH 2 --N 130
+========= COMPUTE-SANITIZER
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+== racecheck --kernel attention --version 2 --BH 2 --N 130
+========= COMPUTE-SANITIZER
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+== racecheck --kernel attention --version 3 --BH 2 --N 130
+========= COMPUTE-SANITIZER
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+== racecheck --kernel attention --version 3 --BH 2 --N 65 --D 32 --non-causal
+========= COMPUTE-SANITIZER
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+== racecheck --kernel softmax_1exp --rows 7 --H 1000
+========= COMPUTE-SANITIZER
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+== racecheck --kernel attention_variant --version 1 --bc 32 --BH 2 --N 130
+========= COMPUTE-SANITIZER
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+== racecheck --kernel attention_variant --version 2 --bc 16 --BH 2 --N 130
+========= COMPUTE-SANITIZER
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+== racecheck --kernel attention_variant --version 2 --bc 64 --BH 2 --N 130
+========= COMPUTE-SANITIZER
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+== racecheck --kernel attention_variant --version 2 --bc 32 --fastexp --BH 2 --N 130
+========= COMPUTE-SANITIZER
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+== racecheck --kernel softmax_variant --acc serial --rows 7 --H 3000
+========= COMPUTE-SANITIZER
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+== racecheck --kernel softmax_variant --acc kahan --rows 7 --H 3000
+========= COMPUTE-SANITIZER
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+== racecheck --kernel softmax_variant --acc pairwise --rows 7 --H 3000
+========= COMPUTE-SANITIZER
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+== racecheck --kernel softmax_variant --acc fp64 --rows 7 --H 3000
+========= COMPUTE-SANITIZER
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+== racecheck --kernel softmax_variant --acc pairwise --rows 3 --H 100
+========= COMPUTE-SANITIZER
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+== synccheck --kernel rmsnorm --rows 7 --H 896
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== synccheck --kernel add_rmsnorm --rows 7 --H 6
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== synccheck --kernel softmax --rows 7 --H 1000
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== synccheck --kernel softmax3 --rows 7 --H 33
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== synccheck --kernel attention --version 1 --BH 2 --N 130
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== synccheck --kernel attention --version 2 --BH 2 --N 130
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== synccheck --kernel attention --version 3 --BH 2 --N 130
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== synccheck --kernel attention --version 3 --BH 2 --N 65 --D 32 --non-causal
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== synccheck --kernel softmax_1exp --rows 7 --H 1000
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== synccheck --kernel attention_variant --version 1 --bc 32 --BH 2 --N 130
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== synccheck --kernel attention_variant --version 2 --bc 16 --BH 2 --N 130
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== synccheck --kernel attention_variant --version 2 --bc 64 --BH 2 --N 130
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== synccheck --kernel attention_variant --version 2 --bc 32 --fastexp --BH 2 --N 130
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== synccheck --kernel softmax_variant --acc serial --rows 7 --H 3000
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== synccheck --kernel softmax_variant --acc kahan --rows 7 --H 3000
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== synccheck --kernel softmax_variant --acc pairwise --rows 7 --H 3000
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== synccheck --kernel softmax_variant --acc fp64 --rows 7 --H 3000
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== synccheck --kernel softmax_variant --acc pairwise --rows 3 --H 100
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== initcheck --kernel rmsnorm --rows 7 --H 896
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== initcheck --kernel add_rmsnorm --rows 7 --H 6
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== initcheck --kernel softmax --rows 7 --H 1000
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== initcheck --kernel softmax3 --rows 7 --H 33
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== initcheck --kernel attention --version 1 --BH 2 --N 130
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== initcheck --kernel attention --version 2 --BH 2 --N 130
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== initcheck --kernel attention --version 3 --BH 2 --N 130
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== initcheck --kernel attention --version 3 --BH 2 --N 65 --D 32 --non-causal
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== initcheck --kernel softmax_1exp --rows 7 --H 1000
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== initcheck --kernel attention_variant --version 1 --bc 32 --BH 2 --N 130
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== initcheck --kernel attention_variant --version 2 --bc 16 --BH 2 --N 130
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== initcheck --kernel attention_variant --version 2 --bc 64 --BH 2 --N 130
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== initcheck --kernel attention_variant --version 2 --bc 32 --fastexp --BH 2 --N 130
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== initcheck --kernel softmax_variant --acc serial --rows 7 --H 3000
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== initcheck --kernel softmax_variant --acc kahan --rows 7 --H 3000
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== initcheck --kernel softmax_variant --acc pairwise --rows 7 --H 3000
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== initcheck --kernel softmax_variant --acc fp64 --rows 7 --H 3000
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+== initcheck --kernel softmax_variant --acc pairwise --rows 3 --H 100
+========= COMPUTE-SANITIZER
+========= ERROR SUMMARY: 0 errors
+compute-sanitizer: all clean
